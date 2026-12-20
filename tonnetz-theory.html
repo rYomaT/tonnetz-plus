@@ -1,0 +1,2429 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Tonnetzと音楽理論の対応</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Noto+Serif+JP:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#e9edf7; --bg2:#dde4f3; --panel:#f7f9ff; --panel2:#ffffff;
+  --ink:#17203c; --muted:#5a6584; --line:#c3cde6;
+  --maj:#d97706; --maj-soft:rgba(217,119,6,.20);
+  --min:#0e7c86; --min-soft:rgba(14,124,134,.20);
+  --accent:#7c3aed; --accent-soft:rgba(124,58,237,.14);
+  --stage:#101736; --stage-line:rgba(180,196,255,.28); --stage-ink:#e8ecff; --stage-muted:#a9b4dd;
+  --chip:#ffffff; --shadow:0 18px 44px rgba(23,32,60,.16);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#080d21; --bg2:#0c1330; --panel:#101736; --panel2:#141d42;
+    --ink:#e9edff; --muted:#a7b1d6; --line:#2a3768;
+    --maj:#f5b04c; --maj-soft:rgba(245,176,76,.22);
+    --min:#3fd0dc; --min-soft:rgba(63,208,220,.20);
+    --accent:#c4a1ff; --accent-soft:rgba(196,161,255,.16);
+    --stage:#0a1030; --chip:#141d42; --shadow:0 18px 44px rgba(0,0,0,.45);
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto} *{transition:none!important;animation:none!important}}
+body{margin:0;overflow-x:hidden;background:linear-gradient(180deg,var(--bg) 0,var(--bg2) 520px,var(--bg) 1100px);color:var(--ink);
+  font-family:"Noto Sans JP",-apple-system,"Hiragino Kaku Gothic ProN",sans-serif;line-height:1.75;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+button{font:inherit;cursor:pointer;min-height:2.5rem}
+a{color:var(--accent)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 18px 72px}
+h1,h2,h3{font-family:"Noto Serif JP","Hiragino Mincho ProN",serif;line-height:1.35;margin:0}
+h2{font-size:clamp(1.45rem,4.5vw,2rem);margin-bottom:.35em}
+h3{font-size:1.08rem}
+p{margin:.5em 0}
+.lede{font-size:clamp(1rem,2.6vw,1.13rem);color:var(--muted);max-width:46em}
+section{margin-top:56px}
+.sec-head{max-width:48em;margin-bottom:18px}
+.badge{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.04em;padding:.12em .6em;border-radius:999px;
+  border:1px solid var(--line);color:var(--muted);vertical-align:middle;white-space:nowrap}
+.badge.fact{color:var(--min);border-color:var(--min)}
+.badge.deriv{color:var(--accent);border-color:var(--accent)}
+
+/* hero */
+.hero{padding:34px 0 6px}
+.hero h1{font-size:clamp(1.9rem,6.5vw,3.2rem);font-weight:800}
+.hero h1 .thin{display:block;font-size:.52em;color:var(--muted);font-weight:600;margin-top:.35em}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:22px 0 6px}
+.three article{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.three b{font-family:"Noto Serif JP",serif;font-size:1.02rem}
+.three p{font-size:.9rem;color:var(--muted);margin:.3em 0 0}
+.three .num{font-size:1.5rem;font-weight:900;color:var(--accent);line-height:1}
+@media(max-width:720px){.three{grid-template-columns:1fr}}
+
+/* nav */
+nav.toc{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:8px;padding:10px 2px;
+  background:linear-gradient(180deg,var(--bg) 78%,transparent);scrollbar-width:none}
+@media(max-width:720px){nav.toc{position:static}}
+nav.toc a{flex:0 0 auto;text-decoration:none;color:var(--ink);background:var(--chip);border:1px solid var(--line);
+  border-radius:999px;padding:.42em .95em;font-size:.86rem;font-weight:700;min-height:2.5rem;display:inline-flex;align-items:center}
+
+/* stage */
+.stage-card{background:var(--stage);border-radius:22px;box-shadow:var(--shadow);overflow:hidden;color:var(--stage-ink);margin-top:14px}
+.stage-top{padding:16px 18px 4px;display:flex;flex-wrap:wrap;gap:10px;align-items:baseline;justify-content:space-between}
+.stage-top h2{color:var(--stage-ink);font-size:1.25rem;margin:0}
+.legend{font-size:.8rem;color:var(--stage-muted);display:flex;gap:14px;flex-wrap:wrap}
+.legend i{display:inline-block;width:.85em;height:.85em;border-radius:3px;margin-right:.35em;vertical-align:-.08em}
+.presets{display:flex;gap:8px;flex-wrap:wrap;padding:12px 18px 4px}
+.presets button{background:rgba(255,255,255,.07);color:var(--stage-ink);border:1px solid rgba(180,196,255,.35);
+  border-radius:999px;padding:.35em .95em;font-size:.86rem;font-weight:700}
+.presets button[aria-pressed="true"]{background:var(--accent);border-color:transparent;color:#fff}
+svg{overflow:hidden;max-width:100%}
+svg#lattice{display:block;width:100%;height:min(62vh,540px);touch-action:manipulation;overflow:hidden}
+.step-info{padding:6px 18px 18px;display:grid;grid-template-columns:auto 1fr;gap:6px 20px;align-items:start}
+.chord-now{font-family:"Noto Serif JP",serif;font-size:clamp(2rem,7vw,3rem);font-weight:800;line-height:1.15;min-width:2.6em}
+.chord-now small{display:block;font-family:"Noto Sans JP",sans-serif;font-size:.78rem;font-weight:700;color:var(--stage-muted);letter-spacing:.06em}
+.step-text{font-size:.95rem;color:#d6ddff}
+.step-text .geo{font-weight:900;color:#ffd9a0}
+.notes-line{font-size:.82rem;color:var(--stage-muted)}
+.controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:0 18px 18px}
+.controls button{background:rgba(255,255,255,.09);color:var(--stage-ink);border:1px solid rgba(180,196,255,.4);
+  border-radius:12px;padding:.4em 1.05em;font-weight:700}
+.controls button.primary{background:#f5b04c;border-color:transparent;color:#231400}
+.controls button:disabled{opacity:.38;cursor:default}
+.dots{display:flex;gap:6px;margin-left:auto}
+.dots i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.25)}
+.dots i.on{background:#f5b04c}
+.transforms{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:0 18px 20px;border-top:1px solid rgba(180,196,255,.18);padding-top:14px}
+.transforms span{font-size:.82rem;color:var(--stage-muted);font-weight:700}
+.transforms button{background:transparent;color:var(--stage-ink);border:1px solid rgba(180,196,255,.45);
+  border-radius:10px;padding:.3em .8em;font-weight:900}
+.transforms button:hover{background:rgba(255,255,255,.1)}
+@media(max-width:640px){.step-info{grid-template-columns:1fr}.dots{margin-left:0}}
+
+/* lattice svg */
+.lat-line{stroke:var(--stage-line);stroke-width:.012}
+.tri{stroke:rgba(180,196,255,.16);stroke-width:.01;cursor:pointer}
+.tri.maj{fill:rgba(245,176,76,.05)} .tri.min{fill:rgba(63,208,220,.05)}
+.tri:hover{fill:rgba(255,255,255,.13)}
+.note-dot{fill:#aebaf0}
+.note-label{fill:var(--stage-muted);font-size:.155px;font-weight:700;text-anchor:middle;pointer-events:none;font-family:"Noto Sans JP",sans-serif}
+.hl-shape{stroke-width:.035;stroke-linejoin:round;transition:opacity .3s}
+.hl-maj{fill:rgba(245,176,76,.42);stroke:#f5b04c}
+.hl-min{fill:rgba(63,208,220,.40);stroke:#3fd0dc}
+.hl-other{fill:rgba(196,161,255,.40);stroke:#c4a1ff}
+.hl-band{fill:rgba(124,58,237,.20);stroke:#c4a1ff;stroke-width:.03;stroke-dasharray:.09 .05}
+.hl-note{fill:#fff;stroke:#101736;stroke-width:.02}
+.hl-note-label{fill:#fff;font-size:.19px;font-weight:900;text-anchor:middle;pointer-events:none;
+  paint-order:stroke;stroke:#101736;stroke-width:.05px;font-family:"Noto Sans JP",sans-serif}
+.trail{fill:none;stroke:rgba(255,217,160,.75);stroke-width:.028;stroke-dasharray:.07 .05}
+.trail-dot{fill:#ffd9a0}
+.center-mark{fill:none;stroke:#ffd9a0;stroke-width:.035}
+.guide{stroke:#ff8fb3;stroke-width:.04;stroke-linecap:round}
+
+/* generic panels */
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px 20px;min-width:0;overflow-wrap:break-word}
+.grid2>*,.grid3>*,.three>*{min-width:0}
+.sources a{overflow-wrap:anywhere}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:820px){.grid2,.grid3{grid-template-columns:1fr}}
+.muted{color:var(--muted)} .small{font-size:.88rem}
+ul.tight{margin:.4em 0;padding-left:1.25em} ul.tight li{margin:.28em 0}
+
+/* correspondence table */
+.corr{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.corr th,.corr td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:top;font-size:.93rem}
+.corr th{background:var(--panel2);font-size:.82rem;letter-spacing:.05em}
+.corr tr:last-child td{border-bottom:none}
+.corr td:first-child{font-weight:900;white-space:nowrap}
+.corr .ex{color:var(--muted);white-space:nowrap}
+@media(max-width:720px){
+  .corr thead{display:none}
+  .corr,.corr tbody,.corr tr,.corr td{display:block;width:100%}
+  .corr tr{padding:10px 14px;border-bottom:1px solid var(--line)}
+  .corr td{border:none;padding:1px 0}
+  .corr td:first-child{white-space:normal}
+  .corr .ex{white-space:normal}
+  .corr{max-width:100%}
+}
+
+/* transform cards */
+.tcard{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.tcard .sym{font-family:"Noto Serif JP",serif;font-size:1.7rem;font-weight:800;color:var(--accent);line-height:1}
+.tcard p{font-size:.9rem;color:var(--muted)}
+
+/* 7th shapes */
+.shape-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
+.shape-card{background:var(--stage);border-radius:16px;padding:12px 12px 8px;color:var(--stage-ink);text-align:center}
+.shape-card svg{width:100%;height:150px;display:block}
+.shape-card b{font-family:"Noto Serif JP",serif}
+.shape-card p{font-size:.82rem;color:var(--stage-muted);margin:.2em 0 .6em}
+
+/* distance */
+.dist-toggle{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.dist-toggle button{background:var(--chip);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:.35em 1em;font-weight:700}
+.dist-toggle button[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:transparent}
+.dist-row{display:grid;grid-template-columns:9.5em 1fr 7em;gap:12px;align-items:center;padding:7px 0;border-bottom:1px dashed var(--line);font-size:.92rem}
+.dist-row:last-child{border-bottom:none}
+.bar{height:14px;border-radius:7px;background:var(--accent-soft);position:relative;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,var(--min),var(--accent));border-radius:7px;transition:width .45s}
+.dist-val{text-align:right;color:var(--muted);font-size:.85rem}
+@media(max-width:560px){.dist-row{grid-template-columns:7em 1fr 5.2em;gap:8px;font-size:.85rem}}
+
+/* timeline / top10 */
+.timeline{list-style:none;margin:0;padding:0}
+.timeline li{display:grid;grid-template-columns:7.5em 1fr;gap:14px;padding:10px 0;border-bottom:1px dashed var(--line)}
+.timeline li:last-child{border-bottom:none}
+.timeline .when{font-weight:900;color:var(--accent);font-family:"Noto Serif JP",serif}
+@media(max-width:560px){.timeline li{grid-template-columns:1fr;gap:2px}}
+ol.top10{margin:0;padding-left:1.6em}
+ol.top10 li{margin:.55em 0}
+ol.top10 b{font-family:"Noto Serif JP",serif}
+
+.sources{font-size:.85rem;color:var(--muted)}
+.sources li{margin:.35em 0;overflow-wrap:anywhere}
+.callout{border:1px solid var(--accent);background:var(--accent-soft);border-radius:16px;padding:16px 20px}
+.callout p{margin:.3em 0}
+footer{margin-top:64px;color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padding-top:18px}
+.dirs{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+.dirs div{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 16px;font-weight:700}
+.dirs small{display:block;color:var(--muted);font-weight:500}
+
+/* illustrated figures (図説) */
+.fig{margin:12px auto 6px;background:var(--stage);border-radius:14px;padding:10px 10px 6px;color:var(--stage-ink);max-width:560px}
+.fig svg{display:block;width:100%;height:auto}
+.fig figcaption{font-size:.8rem;color:var(--stage-muted);line-height:1.6;padding:5px 2px 7px;text-align:left}
+.fig figcaption b{color:#ffd9a0}
+.fig-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fig-row .fig{margin:12px 0 6px;max-width:none;width:100%}
+@media(max-width:560px){.fig-row{grid-template-columns:1fr}}
+.three .fig,.tcard .fig{max-width:none}
+.fig-note{fill:#fff;font-size:.16px;font-weight:900;text-anchor:middle;pointer-events:none;
+  paint-order:stroke;stroke:#101736;stroke-width:.045px;font-family:"Noto Sans JP",sans-serif}
+.fig-chord{fill:#ffd9a0;font-size:.19px;font-weight:900;text-anchor:middle;pointer-events:none;
+  paint-order:stroke;stroke:#101736;stroke-width:.055px;font-family:"Noto Serif JP",serif}
+.fig-anno{fill:#ffd9a0;font-size:.23px;font-weight:700;text-anchor:middle;pointer-events:none;
+  paint-order:stroke;stroke:#101736;stroke-width:.05px;font-family:"Noto Sans JP",sans-serif}
+.fig-arrow{stroke:#ffd9a0;stroke-width:.04;stroke-linecap:round}
+.corr td.figcell{width:168px}
+.corr .fig{margin:0;padding:6px;max-width:156px}
+@media(max-width:720px){.corr td.figcell{width:100%}.corr .fig{max-width:240px;margin:6px 0}}
+ol.top10 .fig{margin-left:0}
+.fig-slot:empty{display:none}
+
+/* ===== 200点モード：スマホメニュー・学習の流れ・全例再生 ===== */
+html{scroll-padding-top:84px}
+section,header.hero{scroll-margin-top:84px}
+.topbar{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:10px;
+  padding:8px 14px;background:var(--stage);color:var(--stage-ink);
+  box-shadow:0 6px 24px rgba(10,16,48,.35)}
+.topbar button{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(180,196,255,.45);
+  border-radius:999px;padding:.32em 1em;font-weight:900;white-space:nowrap}
+.topbar .now{font-size:.86rem;color:var(--stage-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar .now b{color:#ffd9a0}
+.progress{position:absolute;left:0;bottom:0;height:3px;background:#f5b04c;width:0}
+.drawer-backdrop{position:fixed;inset:0;background:rgba(6,10,28,.55);z-index:70;display:none}
+.drawer-backdrop.open{display:block}
+.drawer{position:fixed;top:0;left:0;bottom:0;z-index:71;width:min(86vw,340px);
+  background:var(--stage);color:var(--stage-ink);display:none;
+  overflow-y:auto;padding:18px 16px calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.drawer.open{display:block;box-shadow:24px 0 60px rgba(0,0,0,.45);animation:drawerIn .28s ease}
+@keyframes drawerIn{from{transform:translateX(-60%);opacity:.4}to{transform:none;opacity:1}}
+.drawer h2{color:#fff;font-size:1.15rem;margin-bottom:4px}
+.drawer p{font-size:.82rem;color:var(--stage-muted)}
+.drawer ol{list-style:none;margin:14px 0;padding:0;counter-reset:step}
+.drawer li{margin:4px 0}
+.drawer a{display:flex;gap:10px;align-items:baseline;text-decoration:none;color:var(--stage-ink);
+  padding:10px 12px;border-radius:12px;border:1px solid transparent;font-weight:700;font-size:.95rem}
+.drawer a small{display:block;color:var(--stage-muted);font-weight:500;font-size:.78rem}
+.drawer a .no{flex:0 0 1.7em;height:1.7em;border-radius:50%;border:1px solid rgba(180,196,255,.5);
+  display:inline-flex;align-items:center;justify-content:center;font-size:.8rem;color:#ffd9a0}
+.drawer a.active{background:rgba(245,176,76,.16);border-color:#f5b04c;color:#fff}
+.drawer a.active .no{background:#f5b04c;color:#231400;border-color:transparent}
+.drawer .close{position:absolute;top:12px;right:12px;background:rgba(255,255,255,.1);color:#fff;
+  border:1px solid rgba(180,196,255,.45);border-radius:999px;width:2.5rem;padding:0}
+@media(max-width:720px){nav.toc{display:none}}
+nav.toc{position:static}
+.step-label{display:inline-block;font-size:.74rem;font-weight:900;letter-spacing:.08em;color:var(--accent);
+  border:1px solid var(--accent);border-radius:999px;padding:.15em .8em;margin-bottom:8px}
+.next-link{display:inline-flex;margin-top:22px;text-decoration:none;font-weight:900;color:var(--ink);
+  background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:.5em 1.1em;min-height:2.5rem;align-items:center}
+.roadmap{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:20px 0 6px}
+.roadmap a{text-decoration:none;color:var(--ink);background:var(--panel);border:1px solid var(--line);
+  border-radius:14px;padding:10px 12px;font-size:.86rem;font-weight:700;line-height:1.55}
+.roadmap a b{display:block;color:var(--accent);font-size:.76rem;letter-spacing:.06em}
+.roadmap a span{color:var(--muted);font-weight:500;font-size:.8rem}
+@media(max-width:820px){.roadmap{grid-template-columns:1fr 1fr}}
+@media(max-width:460px){.roadmap{grid-template-columns:1fr}}
+.play-ex{display:inline-flex;align-items:center;gap:.35em;margin-top:12px;background:#f5b04c;color:#231400;
+  border:none;border-radius:999px;padding:.42em 1.05em;font-weight:900;font-size:.88rem;min-height:2.5rem;
+  box-shadow:0 6px 18px rgba(217,119,6,.35)}
+.play-ex:active{transform:translateY(1px)}
+.corr .play-ex,.dist-row .play-ex{margin-top:6px;padding:.3em .9em;font-size:.82rem}
+.shape-card .play-ex{margin:8px 0 10px}
+.dir6{width:100%;border-collapse:collapse;font-size:.86rem;margin-top:8px}
+.dir6 td{padding:5px 4px;border-bottom:1px dashed var(--line)}
+.dir6 td:first-child{font-weight:900;white-space:nowrap;color:var(--accent)}
+.dir6 tr:last-child td{border-bottom:none}
+.oct-layers{margin:12px 4px 4px;position:relative}
+.oct-layers:before{content:"";position:absolute;left:52px;top:12px;bottom:12px;width:2px;
+  background:repeating-linear-gradient(180deg,var(--accent) 0 5px,transparent 5px 10px)}
+.oct-row{display:flex;align-items:center;gap:12px;padding:7px 0;font-size:.9rem}
+.oct-row i{flex:0 0 14px;width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid var(--accent);
+  margin-left:46px;position:relative;z-index:1}
+.oct-row b{font-family:"Noto Serif JP",serif}
+.oct-row span{color:var(--muted)}
+/* mini player: any example plays here, path lights up on the lattice */
+.mini-player{position:fixed;left:50%;transform:translateX(-50%);bottom:10px;z-index:80;display:none;
+  width:min(700px,calc(100vw - 16px));background:var(--stage);color:var(--stage-ink);
+  border:1px solid rgba(180,196,255,.4);border-radius:20px;box-shadow:0 24px 70px rgba(0,0,0,.55);
+  padding:12px 16px calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  transition:transform .32s}
+.mini-player.open{display:block;animation:miniIn .32s ease}
+@keyframes miniIn{from{transform:translate(-50%,40%);opacity:.4}to{transform:translate(-50%,0);opacity:1}}
+.mini-head{display:flex;align-items:center;gap:10px}
+.mini-head b{font-family:"Noto Serif JP",serif;font-size:1.02rem;flex:1;min-width:0;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini-head button{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(180,196,255,.45);
+  border-radius:999px;padding:.25em .9em;font-weight:900}
+.mini-body{display:grid;grid-template-columns:1.25fr 1fr;gap:14px;align-items:center}
+svg#miniLattice{display:block;width:100%;height:230px}
+.mini-info .chord{font-family:"Noto Serif JP",serif;font-size:2rem;font-weight:800;line-height:1.15}
+.mini-info .chord small{display:block;font-family:"Noto Sans JP",sans-serif;font-size:.74rem;color:var(--stage-muted);font-weight:700}
+.mini-info p{font-size:.88rem;color:#d6ddff;margin:.35em 0}
+.mini-info .notes{font-size:.76rem;color:var(--stage-muted)}
+.mini-controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px}
+.mini-controls button{background:rgba(255,255,255,.09);color:var(--stage-ink);
+  border:1px solid rgba(180,196,255,.4);border-radius:12px;padding:.35em 1em;font-weight:700}
+.mini-controls button.primary{background:#f5b04c;color:#231400;border-color:transparent}
+.mini-controls button:disabled{opacity:.38}
+.mini-dots{display:flex;gap:5px;margin-left:auto;flex-wrap:wrap}
+.mini-dots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.25)}
+.mini-dots i.on{background:#f5b04c}
+.loop-badge{display:inline-flex;align-items:center;white-space:nowrap;font-size:.82rem;font-weight:900;
+  color:#ffd9a0;border:1px solid #f5b04c;background:rgba(245,176,76,.16);border-radius:999px;padding:.28em .85em}
+.loop-badge[hidden]{display:none}
+.mini-trail{fill:none;stroke:#ffd9a0;stroke-width:.045;stroke-linecap:round;stroke-linejoin:round;
+  stroke-dasharray:.12 .07;animation:dashmove 1s linear infinite;filter:drop-shadow(0 0 6px rgba(255,217,160,.9))}
+@keyframes dashmove{to{stroke-dashoffset:-.19}}
+@media (prefers-reduced-motion: reduce){.mini-trail{animation:none}.drawer.open,.mini-player.open{animation:none}}
+body.player-open{padding-bottom:min(58vh,560px)}
+/* ===== 圧縮版：スマホ最優先・メニュー・チェックリスト ===== */
+.topbar .pct{font-size:.82rem;font-weight:900;color:#ffd9a0;white-space:nowrap}
+.topbar .next-btn{margin-left:auto}
+.drawer .drawer-progress{font-weight:900;color:#ffd9a0;font-size:.9rem}
+.drawer a{min-height:52px;align-items:center}
+.drawer a .main{flex:1;min-width:0}
+.drawer a .state{margin-left:auto;flex:0 0 auto;font-size:.74rem;font-weight:900;color:var(--stage-muted);border:1px solid rgba(180,196,255,.4);border-radius:999px;padding:.12em .6em}
+.drawer a.done{color:#c9d4ff}
+.drawer a.done .no{background:rgba(63,208,220,.25);border-color:#3fd0dc;color:#bff3f8}
+.drawer a.done .state{color:#3fd0dc;border-color:#3fd0dc}
+.drawer a.active .state{color:#231400;background:#f5b04c;border-color:transparent}
+.xref{display:inline-flex;align-items:center;min-height:2.5rem;font-weight:900;text-decoration:none}
+.corr td:first-child a{color:var(--ink);text-decoration:none}
+.corr td:first-child a span{color:var(--accent);font-size:.82em;white-space:nowrap}
+ol.top10{list-style:none;padding:0}
+ol.top10 li{display:flex;gap:12px;align-items:flex-start;padding:12px 2px;border-bottom:1px dashed var(--line);margin:0}
+ol.top10 li:last-child{border-bottom:none}
+ol.top10 .box{flex:0 0 1.45em;height:1.45em;border:2px solid var(--accent);border-radius:6px;color:var(--accent);
+ display:inline-flex;align-items:center;justify-content:center;font-weight:900;font-size:.9em;margin-top:.15em}
+ol.top10 a{font-family:"Noto Serif JP",serif;font-weight:800;color:var(--ink);text-decoration:none}
+ol.top10 a span{color:var(--accent)}
+ol.top10 p{margin:.15em 0 0;color:var(--muted);font-size:.92rem}
+@media(max-width:720px){
+ html{scroll-behavior:auto}
+ body{font-size:17px;line-height:1.85}
+ .wrap{padding:0 14px calc(56px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+ section{margin-top:42px}
+ .hero{padding:22px 0 2px}
+ .hero h1{font-size:2rem}
+ .lede{font-size:1.02rem}
+ h2{font-size:1.5rem}
+ .panel,.tcard,.three article{padding:16px}
+ .grid2,.grid3,.three{gap:12px}
+ .fig{max-width:100%;padding:8px 6px 4px}
+ .fig figcaption{font-size:.86rem;line-height:1.65}
+ .play-ex{min-height:44px;padding:.5em 1.1em}
+ .topbar{padding:8px 10px;gap:8px}
+ .topbar button{min-height:44px;padding:.35em .85em}
+ .topbar .now{font-size:.82rem}
+ .drawer{width:min(88vw,340px)}
+ .drawer a{padding:12px}
+ .roadmap{grid-template-columns:1fr;gap:8px}
+ .roadmap a{padding:12px 14px;min-height:52px}
+ .roadmap a b{display:inline;margin-right:.6em}
+ .roadmap a span{display:block;margin-top:2px}
+ svg#lattice{height:min(56vh,430px)}
+ .presets button,.controls button,.transforms button,.dist-toggle button{min-height:44px}
+ .corr tr{padding:14px}
+ .next-link{min-height:48px;width:100%;justify-content:center}
+ .mini-player{width:calc(100vw - 12px);bottom:6px;padding:12px 12px calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+ .mini-controls button,.mini-head button{min-height:44px}
+ .dir6{font-size:.88rem}
+ .timeline li{padding:12px 0}
+}
+@media(max-width:640px){
+  .mini-body{grid-template-columns:1fr;gap:4px}
+  svg#miniLattice{height:185px}
+  .mini-info .chord{font-size:1.55rem}
+  .mini-info p{font-size:.84rem}
+  .topbar .now{font-size:.8rem}
+}
+
+</style>
+</head>
+<body>
+<header class="topbar">
+  <button id="menuBtn" type="button" aria-expanded="false" aria-controls="drawer">☰ メニュー</button>
+  <span class="now" id="nowLabel"><b>はじめに</b></span>
+  <span class="pct" id="progressPct">0%</span>
+  <button id="nextSecBtn" type="button" class="next-btn">次へ →</button>
+  <div class="progress" id="progressBar"></div>
+</header>
+<div class="drawer-backdrop" id="drawerBackdrop"></div>
+<nav class="drawer" id="drawer" aria-label="学習メニュー">
+  <button class="close" id="drawerClose" type="button" aria-label="メニューを閉じる">✕</button>
+  <h2>学習の流れ</h2>
+  <p class="drawer-progress" id="drawerProgress">進捗 0% ・ はじめに</p>
+  <p>章をタップするとすぐ飛べます。<b>✓ 読了</b>は通り過ぎた章、<b>いまここ</b>が現在位置です。上から順に読むと一本道で理解できます。</p>
+  <ol id="drawerList"></ol>
+  <p>各例の「▶ 流れをループ再生」で格子の道が光って音が鳴り、終わると最初に戻って繰り返します。表記は♭デフォルト、音高は表示された構成音そのもの（平均律・A4=440Hz）です。</p>
+</nav>
+<div class="wrap">
+
+<header class="hero" id="top">
+  <h1>Tonnetzと音楽理論の対応
+    <span class="thin">コード進行を、三角形の平行移動・フリップ・180°回転・形の変化として見る地図</span>
+  </h1>
+  <p class="lede">Tonnetz（トーンネット、独「音の網」）は、音を格子点に置き、長・短三和音を三角形として描く地図です。結論は下の3つだけ。あとはこの3つの応用として読めます。図はすべて「破線＝移動前、実線＝移動後、金色の矢印＝動き」です。</p>
+  <div class="three">
+    <article data-example="hero1"><div class="num">1</div><b>同種同士は平行移動</b>
+      <div class="fig-slot" data-fig="hero1"></div>
+      <p>長→長、短→短は形そのまま平行移動。V→Iは「左へ1マス」。<span class="badge deriv">導出</span></p></article>
+    <article data-example="hero2"><div class="num">2</div><b>異種同士は180°回転</b>
+      <div class="fig-slot" data-fig="hero2"></div>
+      <p>長↔短は180°回転。中心の位置が P/L/R・S/N・H を決めます。<span class="badge deriv">導出</span></p></article>
+    <article data-example="hero3"><div class="num">3</div><b>調は「帯状の領域」</b>
+      <div class="fig-slot" data-fig="hero3"></div>
+      <p>転調＝帯の移動、モード切替＝中心だけ移動、借用＝帯の重なり。<span class="badge deriv">導出</span></p></article>
+  </div>
+  <nav class="roadmap" aria-label="読み方の地図">
+    <a href="#mechanism"><b>STEP 1</b>仕組み<span>点・6方向・三角形・辺・帯・オクターブの高さ</span></a>
+    <a href="#stage"><b>STEP 2</b>格子で触る<span>プリセットを再生して道を見る</span></a>
+    <a href="#map"><b>STEP 3–4</b>対応表と読み解き<span>既存理論が幾何学になる</span></a>
+    <a href="#transforms"><b>STEP 5–7</b>変換・7th・帯<span>P/L/R、形、モード</span></a>
+    <a href="#distance"><b>STEP 8–11</b>距離・限界・歴史<span>地図の歪みと境界まで</span></a>
+  </nav>
+  <p class="small muted">このページの記述は <span class="badge fact">事実</span>（出典に基づく）と <span class="badge deriv">導出・解釈</span>（座標系を固定して幾何学的に導いた対応・提案）を区別して示します。出典は末尾にまとめました（2026-12-15閲覧）。</p>
+</header>
+
+<!-- ============ MECHANISM ============ -->
+<section id="mechanism">
+  <div class="sec-head">
+    <h2>Tonnetzの仕組み</h2>
+    <p class="lede">読み方は6つだけ：点と高さ／線と6方向／三角形／辺／領域／経路。</p>
+  </div>
+
+  <div class="grid3">
+    <article class="tcard" data-example="mech-point"><div class="sym">点</div><b>点＝ピッチクラス、オクターブ＝高さ</b>
+      <div class="fig-slot" data-fig="mech-point"></div>
+      <div class="oct-layers" aria-label="同じ点の上に重なるオクターブの層">
+        <div class="oct-row"><i></i><b>A5</b><span>880Hz</span></div>
+        <div class="oct-row"><i></i><b>A4</b><span>440Hz</span></div>
+        <div class="oct-row"><i></i><b>A3</b><span>220Hz</span></div>
+      </div>
+      <p>格子点ひとつが音名ひとつ（C4もC5も同じ点）。オクターブは平面の移動ではなく、同じ点の上に重なる高さの層で、1層で周波数は2倍。だから音域・ボイシング・ベース音はこの地図には写りません。</p>
+      <button type="button" class="play-ex" data-example="mech-octave">▶ オクターブの高さをループ再生</button></article>
+    <article class="tcard" data-example="mech-line"><div class="sym">線</div><b>線＝音程、隣は6方向</b>
+      <div class="fig-slot" data-fig="mech-line"></div>
+      <table class="dir6">
+        <tr><td>→ 東</td><td>完全5度</td><td>+7半音</td><td>C→G</td></tr>
+        <tr><td>↗ 北東</td><td>長3度</td><td>+4半音</td><td>C→E</td></tr>
+        <tr><td>↘ 南東</td><td>短3度</td><td>+3半音</td><td>E→G</td></tr>
+        <tr><td>← 西</td><td>完全4度</td><td>+5半音</td><td>G→C</td></tr>
+        <tr><td>↙ 南西</td><td>短6度</td><td>+8半音</td><td>E→C</td></tr>
+        <tr><td>↖ 北西</td><td>長6度</td><td>+9半音</td><td>G→E</td></tr>
+      </table>
+      <p>線は3種類、逆向きを入れて6方向で尽きます。半音の隣（B→Cなど）は線では結ばれず、2歩先にあります。</p>
+      <button type="button" class="play-ex" data-example="mech-dir6">▶ 6方向をループ再生</button></article>
+    <article class="tcard" data-example="mech-tri"><div class="sym">△</div><b>三角形＝三和音</b>
+      <div class="fig-slot" data-fig="mech-tri"></div>
+      <p><span style="color:var(--maj);font-weight:900">▲上向き＝長三和音</span>（C▲＝C-E-G）、<span style="color:var(--min);font-weight:900">▼下向き＝短三和音</span>（Am▼＝A-C-E）。平面はこの2種類で敷き詰められます。</p></article>
+    <article class="tcard" data-example="mech-edge"><div class="sym">辺</div><b>辺の共有＝共通音2つ</b>
+      <div class="fig-slot" data-fig="mech-edge"></div>
+      <p>C▲の辺隣接はCm▼（P）・Am▼（R）・Em▼（L）の3つだけ。これが「共通音2つの代理」です。</p></article>
+    <article class="tcard" data-example="mech-region"><div class="sym">域</div><b>領域＝調・スケール</b>
+      <div class="fig-slot" data-fig="mech-region"></div>
+      <p>ダイアトニック7音は平行四辺形の帯。帯の位置が調、帯の中の中心が主音（モード）です。詳しくは<a href="#scale">STEP 7</a>。</p></article>
+    <article class="tcard" data-example="mech-path"><div class="sym">道</div><b>経路＝コード進行</b>
+      <div class="fig-slot" data-fig="mech-path"></div>
+      <p>コード進行は三角形から三角形への経路。動きは平行移動か180°回転でほぼ尽くされます。</p></article>
+  </div>
+
+  <div class="grid2" style="margin-top:14px">
+    <article class="panel" data-example="mech-move">
+      <h3>動きの分類：平行移動と180°回転</h3>
+      <div class="fig-slot" data-fig="mech-move"></div>
+      <ul class="tight">
+        <li><b>同種同士（長→長、短→短）はすべて平行移動。</b>形はそのまま、移動ベクトルがルート間の音程を表します。V→Iは左へ1マス（完全5度下行）、移調はそのままの平行移動、連鎖ドミナントは左へ1マスずつの列です。</li>
+        <li><b>異種同士（長↔短）はすべて180°回転（点対称）。</b>回転中心の位置が関係を決めます：辺の中点ならP/L/R（辺共有・共通音2つ）、頂点ならS/N（共通音1つ）、離れた点ならH（共通音0・全声部半音）。</li>
+        <li>フリップと180°回転の違い（同じ到達和音でも声部が違う）は<a href="#transforms">STEP 5</a>で扱います。</li>
+        <li>どちらの動きも可逆で、格子には矢印がありません。Tonnetzは引力ではなく移動コストの地図です（<a href="#limits">STEP 9</a>）。</li>
+      </ul>
+      <p class="small muted"><span class="badge deriv">導出</span> 座標系を固定したうえでの幾何学的な分類です。</p>
+    </article>
+    <article class="panel" id="torus" data-example="mech-torus">
+      <h3>なぜトーラスに閉じるのか（ここが本編）</h3>
+      <div class="fig-slot" data-fig="mech-torus"></div>
+      <p>本来のTonnetz（Euler、Oettingen、Riemann）は純正律の地図で、5度の列は F-C-G-D-A-E-B-F♯-… と無限に伸び、同じ音には戻りませんでした。ところが平均律では、完全5度×12＝7オクターブ、長3度×3＝1オクターブ、短3度×4＝1オクターブが厳密に成り立ちます。格子の2方向の周期が有限になるので、無限平面は2方向に巻き付いてトーラス（ドーナツ型）に閉じます。頂点は12（ピッチクラス）、三角形は24（長短三和音）です。<span class="badge fact">事実</span> <span class="badge deriv">導出</span></p>
+      <p>言い換えれば、トーラス化とは「コンマを消す」操作です。純正律では完全5度4つと長3度＋2オクターブが 81/80（シントニック・コンマ、約21.5セント）だけずれます。このずれを0とみなすのが平均律で、その代償としてE♯とF、G♯とA♭の区別——綴りと傾向——が消えます。異名同音転調の「落とし戸」は、この欠落を利用した技法です。</p>
+      <p class="small muted">平面に展開すると同じ音が無限にコピーされるため、このページの図では現在の和音の近傍のコピーを選んで描き、カメラが追従します。以後の章でトーラス／コンマに触れるときは、ここを参照してください。</p>
+    </article>
+  </div>
+
+  <div class="panel" style="margin-top:14px" data-example="mech-cworld">
+    <h3>読み方の実例：C▲から見える世界</h3>
+      <div class="fig-slot" data-fig="mech-cworld"></div>
+    <p>辺隣接の3つ（Cm▼・Am▼＝vi・Em▼＝iii）が最寄りの代理、頂点だけ共有するF▲（IV）とG▲（V）は左右1マス。ここから先の読み解きは<a href="#readings">STEP 4</a>で。下の格子でC▲をタップし、P・L・R・S・N・Hをかけながら確かめてください。</p>
+  </div>
+</section>
+
+<!-- ============ STAGE ============ -->
+<section id="stage" style="margin-top:18px">
+  <div class="sec-head"><h2>格子で見る：進行の幾何学</h2>
+  <p class="lede">向きはSTEP 1のとおり（→完全5度／↗長3度／↘短3度）。三角形をタップすると鳴ります。</p></div>
+  <div class="stage-card">
+    <div class="stage-top">
+      <div class="legend">
+        <span><i style="background:rgba(245,176,76,.55)"></i>長三和音 ▲</span>
+        <span><i style="background:rgba(63,208,220,.55)"></i>短三和音 ▼</span>
+        <span><i style="background:rgba(196,161,255,.55)"></i>7th・対称和音</span>
+        <span>三角形タップで試聴</span>
+      </div>
+    </div>
+    <div class="presets" id="presets" role="group" aria-label="進行プリセット"></div>
+    <svg id="lattice" role="img" aria-label="Tonnetz格子。三角形をタップするとその和音が鳴ります"></svg>
+    <div class="step-info">
+      <div class="chord-now"><span id="chordLabel">C</span><small id="chordSub"></small></div>
+      <div>
+        <p class="step-text" id="stepText"></p>
+        <p class="notes-line" id="notesLine"></p>
+      </div>
+    </div>
+    <div class="controls">
+      <button id="prevBtn" type="button">← 前へ</button>
+      <button id="playBtn" type="button" class="primary">▶ 進行をループ再生</button>
+      <button id="nextBtn" type="button">次へ →</button>
+      <button id="soundBtn" type="button" aria-pressed="true">音：オン</button>
+      <span class="loop-badge" id="loopBadge" hidden>↻ ループ中・1周目</span>
+      <div class="dots" id="dots" aria-hidden="true"></div>
+    </div>
+    <div class="transforms" id="transformBtns">
+      <span>今の三和音に変換をかける：</span>
+    </div>
+  </div>
+  <p class="small muted">音の高さは表示された構成音そのもの（平均律、A4=440Hz基準）。和音名の下に構成音と周波数（Hz）を示します。図の向きは文献により異なりますが、不変なのは「どの音程の辺を共有するか」です。<span class="badge fact">事実</span> <span class="badge deriv">導出</span></p>
+</section>
+
+<!-- ============ CORRESPONDENCE ============ -->
+<section id="map">
+  <div class="sec-head">
+    <h2>対応表：既存理論 × Tonnetz上の動き</h2>
+    <p class="lede">これは索引です。概念名をタップすると詳しい章へ飛び、「▶」でその場で再生できます。動きの記述は幾何学的な導出、具体例はC調です。</p>
+  </div>
+  <table class="corr">
+    <thead><tr><th>既存概念</th><th>図</th><th>Tonnetz上の動き</th><th>具体例（C調）</th></tr></thead>
+    <tbody id="corrBody"></tbody>
+  </table>
+</section>
+
+<section id="readings">
+  <div class="sec-head">
+    <h2>4つの読み解き</h2>
+    <p class="lede">対応表の言い直しではなく、表だけでは見えないこと——声部コスト、7thの重なり、調と和音の距離の乖離——だけを絞ります。</p>
+  </div>
+  <div class="grid2">
+    <article class="panel" data-example="panel-vi">
+      <h3>V→I は「隣へのフリップ」ではなく跳躍</h3>
+      <div class="fig-slot" data-fig="panel-vi"></div>
+      <p>G▲とC▲は同種なので平行移動（左へ1マス）。両三角形はGの頂点1つだけを共有し、間にはEm▼（iii）が辺を共有して挟まっています。つまりV→Iは <b>iiiを飛び越える1マスの跳躍</b>です。声部コストは共通音1つ＋半音1つ（B→C）＋全音1つ＝合計3半音で、C→Fと同じコストです。<span class="badge deriv">導出</span> <span class="badge fact">事実</span></p>
+      <p>三和音だけでは ii-V-I は「回転→跳躍」で特に滑らかには見えません。ところが7thを付けると、Dm7とG7はD・Fを、G7とCmaj7はG・Bを共有し、ガイドトーン（3度と7度）は半音または保持で進みます。<b>ii-V-Iの滑らかさは三和音の三角形ではなく、7thコードの形の重なりに宿る</b>——三和音だけ描くアプリではジャズの最重要進行が「遠く」見えてしまう、設計上の最重要の教訓です。<span class="badge deriv">導出</span> <span class="badge fact">事実</span></p>
+      <p class="small muted">V7の推進力の本体、増4度 B-F の半音ずつの反行収束は、格子では「辺」ではなく「辺2本分の対角線」として現れます。増4度は格子の辺ではありません。</p>
+    </article>
+    <article class="panel" data-example="panel-proxy">
+      <h3>代理・裏コード・借用は「近さ」の説明</h3>
+      <div class="fig-slot" data-fig="panel-proxy"></div>
+      <p>代理の正体（辺隣接＝共通音2つ）はSTEP 1のとおり。ただし機能（T/S/D）の分類は距離だけからは導けません。<span class="badge deriv">導出</span> <span class="badge fact">事実</span></p>
+      <p>裏コード G7→D♭7 はガイドトーン B・F を共有し、3度と7度の役割が入れ替わります。Cmaj7への声部コストはどちらも3半音で等しく、違いはベースが D-G-C（5度下行×2）か D-D♭-C（半音下行×2）かです。三和音のTonnetzでは裏コードは表現できず、7thの形を描いて初めて近さが見えます。<span class="badge fact">事実</span> <span class="badge deriv">導出</span></p>
+      <p>借用和音は、同主調（平行調）の帯が「左へ3マス（♭3つ分）」ずれて重なる中にある、近傍の三角形です。ivの魔法は A→A♭→G という半音下行の内声にあります。<span class="badge deriv">導出</span> <span class="badge fact">事実</span></p>
+    </article>
+    <article class="panel" data-example="panel-secondary">
+      <h3>セカンダリードミナントはPフリップで生まれる</h3>
+      <div class="fig-slot" data-fig="panel-secondary"></div>
+      <p>生成の幾何学は明快で、C調の多くはダイアトニックな短和音の <b>Pフリップ</b>です：Dm▼→D▲（V/V、F→F♯）、Em▼→E▲（V/vi）、Am▼→A▲（V/ii）。「短和音の3度を半音上げて裏返す」操作が、そのまま「5度上の和音へのドミナント化」になります。連鎖 E7-A7-D7-G7-C は「左へ1マスずつ進む平行移動の列」です。<span class="badge fact">事実</span> <span class="badge deriv">導出</span></p>
+      <p class="small muted">例外は V/IV（C7：Iの三角形にB♭の点を1つ足す形の拡張）と V/iii（B▲：非ダイアトニックなBm▼のPフリップ）。</p>
+    </article>
+    <article class="panel" data-example="panel-modulation">
+      <h3>転調：調の距離と和音の距離は乖離する</h3>
+      <div class="fig-slot" data-fig="panel-modulation"></div>
+      <p>近親調は調号が最大1つだけ違う調で、C調からは G・F・Am・Em・Dm の5つ。帯領域の言葉では「帯を左右1マス平行移動」であり、重なり部分（6音）がピボットコード候補の集合そのものです。相対短調への転調は帯を動かさず中心マーカーを vi の三角形へ移すことです。<span class="badge fact">事実</span> <span class="badge deriv">導出</span></p>
+      <p>ただし「調としての遠さ」と「和音としての近さ」は乖離します。C調→E調は調号4つ違いで遠いのに、C▲→E▲は共通音Eを持ち声部コスト2半音と近い（半音階的メディアント）。帯（調の距離）と三角形（和音の距離）を重ねてこの乖離を見せるのが、Tonnetzアプリの真価です。<span class="badge fact">事実</span> <span class="badge deriv">導出</span></p>
+    </article>
+  </div>
+</section>
+
+<!-- ============ TRANSFORMS ============ -->
+<section id="transforms">
+  <div class="sec-head">
+    <h2>Neo-Riemannian変換 P・L・R・S・N・H</h2>
+    <p class="lede">P/L/Rは1音だけ動かし2音を保持、S/N/Hは回転中心が遠い版。どれも2回で元に戻ります（対合）。STEP 2の格子でもかけられます。</p>
+  </div>
+  <div class="grid3" id="transformCards"></div>
+  <div class="panel" style="margin-top:14px" data-example="panel-flip-rotate">
+    <h3>フリップと180°回転は「同じ到達和音、違う声部」</h3>
+      <div class="fig-slot" data-fig="panel-flip-rotate"></div>
+    <p>P/L/Rは通常「辺を軸に三角形を裏返す」と説明されますが、同じ到達三角形には辺の中点を中心とする180°回転でも到達できます。違いは頂点の対応付けです。C▲→Cm▼で、フリップ（P）ではCとGが固定されE→E♭と動きます。一方、C-G辺の中点を中心に180°回転させるとC↔Gが入れ替わりE→E♭となります。結果の和音は同じでも、ベースがCのままかGになるかが違う——後者はまさにネガティブハーモニーです。アニメーションでは描き分けられるべき別物です。<span class="badge deriv">導出</span></p>
+    <p class="small muted">なお「辺を軸とする反転」は局所的な形の説明で、ラベル付き格子全体の対称性ではありません。格子全体を鏡映すると長3度方向（+4）と短3度方向（+3）が入れ替わり音名ラベルが保存されません。ラベルを保存する大域的対称性は、平行移動（移調）と180°回転（反行／インバージョン）です。</p>
+    <div class="fig-slot" data-fig="panel-cycles"></div>
+    <h3 style="margin-top:1em">サイクル</h3>
+    <ul class="tight">
+      <li><b>PとLの交互</b>：6和音で閉じる hexatonic cycle（C-Cm-A♭-A♭m-E-Em-C、各歩1声部半音）。音素材は半音と短3度が交互する六音音階。</li>
+      <li><b>RとPの交互</b>：8和音の octatonic cycle。音素材は減音階。</li>
+      <li><b>RとLの交互</b>：全24和音を巡る。</li>
+    </ul>
+    <p>Cohnは hexatonic cycle の「最大の滑らかさ」を論じ、機能和声では説明しにくい長3度関係の和音連鎖（C-A♭-E等）が滑らかな声部進行を持つことをTonnetz上で示しました。例：Am→FはL（ポップスの vi→IV）、Radiohead「Creep」のG→BはL→P、C→CmはPと読めます。<span class="badge fact">事実</span></p>
+  </div>
+</section>
+
+<!-- ============ 7TH ============ -->
+<section id="seventh">
+  <div class="sec-head">
+    <h2>7thコードの形</h2>
+    <p class="lede">4音になると形は三角形ではなくなります。形をタップすると鳴り、「▶」で成長の流れを再生できます。</p>
+  </div>
+  <div class="shape-grid" id="shapeGrid"></div>
+  <div class="grid2" style="margin-top:14px">
+    <article class="panel" data-example="panel-symmetric">
+      <h3>対称和音は直線に退化する「落とし戸」</h3>
+      <div class="fig-slot" data-fig="panel-symmetric"></div>
+      <p>増三和音 C-E-G♯ は長3度軸上の3点の直線、減三和音 B-D-F と減7和音 B-D-F-A♭ は短3度軸上の直線です。解決とは「直線の1点が半音動いて三角形になる」ことです。減7は4通りの綴りで8つの調（長短各4）へ、増三和音は3通りの綴りで解決でき、増三和音は6つの長短三和音（Weitzmann region）と1声部半音で隣接します。遠隔転調の近道は、この対称性です。<span class="badge deriv">導出</span> <span class="badge fact">事実</span></p>
+      <p class="small muted">R変換（全音の移動）の途中経過として増三和音を挿入するとRは「半音×2歩」に分解できます。これがDouthettのCube Danceの発想で、Tonnetzの距離の歪みを直します。</p>
+    </article>
+    <article class="panel" data-example="panel-negative">
+      <h3>ネガティブハーモニー＝180°回転</h3>
+      <div class="fig-slot" data-fig="panel-negative"></div>
+      <p>ネガティブハーモニーはErnst Levyの極性理論に由来し、Steve Colemanが命名し、Jacob Collierらによって広まりました。主音と属音の間の軸（C調ではC-Gの中点）で全音を反転させ、長和音は短和音に、上行は下行になります。例：G7のネガティブはFm6。<span class="badge fact">事実</span></p>
+      <p>Tonnetz上では<b>主音-属音の辺の中点を中心とする180°回転</b>（フリップとの違いは<a href="#transforms">STEP 5</a>）。帯全体を回すとC長調の帯はC短調の帯に重なります。<span class="badge deriv">導出</span></p>
+    </article>
+  </div>
+</section>
+
+<!-- ============ SCALE / BAND ============ -->
+<section id="scale">
+  <div class="sec-head">
+    <h2>スケール・モードは「帯」、五度圏は横軸</h2>
+    <p class="lede">帯の中には I・ii・iii・IV・V・vi の6三角形と vii° の直線が収まります。STEP 2のプリセット「調の帯とモード」でも動かせます。</p>
+  </div>
+  <div class="grid2">
+    <article class="panel" data-example="panel-modes">
+      <h3>モードの2つの切り替え</h3>
+      <div class="fig-slot" data-fig="panel-modes"></div>
+      <ul class="tight">
+        <li><b>相対モード</b>（同じ音集合で中心を変える）：帯は不変、中心マーカーが帯の中の別の三角形へ移る。C Ionian→D Dorian→E Phrygian…はマーカーの移動。</li>
+        <li><b>平行モード</b>（同じ中心で音集合を変える）：中心は不変、帯が横に平行移動する。明るい順 Lydian→Ionian→Mixolydian→Dorian→Aeolian→Phrygian→Locrian は1段ごとに1音が半音下がり、親調が五度圏を反時計回りに1歩ずつ進みます（♭が1つ増える）。特徴音とは、帯の縁から出入りする点のことです。</li>
+      </ul>
+      <p class="small muted"><span class="badge deriv">導出</span> <span class="badge fact">事実</span>　スケールとは「領域」、コード進行とは「領域内／領域間の経路」という統一像が得られます。</p>
+    </article>
+    <article class="panel" data-example="panel-fifths">
+      <h3>五度圏と「明るい／暗い」</h3>
+      <div class="fig-slot" data-fig="panel-fifths"></div>
+      <p>横軸は五度圏の展開で、「右＝♯側・明るい側、左＝♭側・暗い側」は音響的測定ではなく調号とモードの慣習的な比喩です。<span class="badge deriv">導出</span> <span class="badge fact">事実</span></p>
+      <p>Tonnetzが五度圏に付け加えるのは縦方向（3度関係）です。五度圏では遠い半音階的メディアント（C→E、調号4つ違い）が、格子では2フリップの近さになります。コルトレーン・チェンジ（Giant StepsのB・G・E♭）は長3度軸上に一直線に並び、五度圏では各調は4歩離れ共有音は3/7にすぎません。<span class="badge fact">事実</span></p>
+    </article>
+  </div>
+</section>
+
+<!-- ============ DISTANCE ============ -->
+<section id="distance">
+  <div class="sec-head">
+    <h2>距離には3つの尺度があり、一致しない</h2>
+    <p class="lede">「近い」の測り方を切り替えてみてください。順位が入れ替わるのが、Tonnetzの距離の歪みです。</p>
+  </div>
+  <div class="panel" data-example="panel-distance">
+    <div class="dist-toggle" id="distToggle" role="group" aria-label="距離の尺度">
+      <button type="button" data-metric="steps" aria-pressed="true">PLR歩数</button>
+      <button type="button" data-metric="common" aria-pressed="false">共通音の数</button>
+      <button type="button" data-metric="semi" aria-pressed="false">総半音移動</button>
+    </div>
+    <div class="fig-slot" data-fig="panel-distance"></div>
+    <div id="distList"></div>
+    <p class="small muted" style="margin-top:12px">Tymoczkoの批判の核心は、共通音の最大化と総移動量の最小化が別の尺度であり、初期のNeo-Riemannian理論はこれを混同していたことです。R（1声部が全音）とN/S（2声部が半音ずつ）は総移動量では等しいのに歩数ではRが近いとされ、C→Fm（3歩・2半音）とC→F（2歩・3半音）の逆転がその証拠です。Cube DanceはRの辺の中点に増三和音を置くことで歩数と半音移動を一致させます。アプリでは距離を1つに決めず、3尺度を切り替え表示するのが誠実です。<span class="badge fact">事実</span> <span class="badge deriv">解釈</span></p>
+  </div>
+</section>
+
+<!-- ============ LIMITS ============ -->
+<section id="limits">
+  <div class="sec-head">
+    <h2>幾何学で説明できること、できないこと</h2>
+  </div>
+  <div class="callout" data-example="limits-callout">
+    <p><b>Tonnetzは「引力の地図」ではなく「移動コストの地図」です。</b>引力は、コスト地図の上に中心（主音）と統語の矢印を重ねて初めて現れます。<span class="badge deriv">解釈</span></p>
+    <div class="fig-slot" data-fig="limits-callout"></div>
+  </div>
+  <div class="grid2" style="margin-top:14px">
+    <article class="panel" data-example="limits-can">
+      <h3>説明できること</h3>
+      <div class="fig-slot" data-fig="limits-can"></div>
+      <ul class="tight">
+        <li>どの和音同士が少ない声部移動で結べるか（経済性）</li>
+        <li>どの和音が共通音を保持できるか</li>
+        <li>対称和音がなぜ多方向へ解決できるか</li>
+        <li>調の近さが領域の重なりとして測れること</li>
+      </ul>
+    </article>
+    <article class="panel" data-example="limits-cannot">
+      <h3>説明できないこと（方向性と必然性）</h3>
+      <div class="fig-slot" data-fig="limits-cannot"></div>
+      <ul class="tight">
+        <li>P/L/Rは対合、平行移動も可逆で、格子には矢印がない。V→IとI→Vは幾何学的に同格で、「解決」と「離脱」の区別は拍節・ベース・フレーズ構造・学習された統語が与える。</li>
+        <li>導音の半音の近さ（B→C）は格子の辺ではない。Cの格子隣接音はG・F・E・A♭・E♭・Aの6つで、BとD♭（半音隣接）は2歩先。</li>
+        <li>綴りが消えている。F♯（Gへ上行したい）とG♭（Fへ下行したい）は同じ点で、傾向の向きは格子に書き込めない。</li>
+        <li>機能は和音の属性ではなく文脈の属性。C▲はC調では主和音、F調では属和音、G調では下属和音。</li>
+      </ul>
+    </article>
+  </div>
+  <div class="panel" style="margin-top:14px" data-example="limits-criticism">
+    <h3>批判・限界</h3>
+      <div class="fig-slot" data-fig="limits-criticism"></div>
+    <ul class="tight">
+      <li><b>平均律前提</b>：トーラス化とコンマ81/80の仕組みは<a href="#torus">STEP 1「なぜトーラスに閉じるのか」</a>に一本化しました。ここでの新規の論点は、純正律で共通音を保持して進行すると音高が少しずつずれる「コンマ・ポンプ」として現れること、そしてTonnetzが本来5-limit純正律の地図で、平均律版はその商空間だということです。</li>
+      <li><b>ピッチクラスへの還元</b>：オクターブ・音域・ボイシング・転回形・ベース音が消える。同じ三角形でも根音位置と第1転回では機能と響きが違う。</li>
+      <li><b>リズム・拍節・音色・強弱・旋律がない</b>：解決の必然性の多くは拍節上の位置と旋律の傾向から来るが、格子は時間を持たない。</li>
+      <li><b>三和音中心主義</b>：7th・テンション・sus・四度堆積・クラスターは標準の三角形に収まらず、拡張（ChildsやGollinの3次元Tonnetz、Tymoczkoのオービフォールド等）が必要。</li>
+      <li><b>文化的範囲</b>：長短三和音と12平均律を前提とする西洋音楽の地図で、他の音律・音組織にはそのまま適用できない（一般化Tonnetzは存在する）。</li>
+    </ul>
+  </div>
+  <div class="panel" style="margin-top:14px" data-example="limits-practice">
+    <h3>実践・応用と既存ツール</h3>
+      <div class="fig-slot" data-fig="limits-practice"></div>
+    <ul class="tight">
+      <li><b>ジャズ</b>：コルトレーン・チェンジと裏コードは幾何学で理解できる一方、Neo-Riemannian分析で7thを落とす還元は不完全だという指摘があります。</li>
+      <li><b>映画音楽</b>：半音階的メディアントは「驚異」の言語としてHollywoodのスコアに広く記録され、hexatonic pole（H）は「不気味さ」と結び付けられてきました（ただし一次のLehman『Hollywood Harmony』本文は未確認で、二次文献の要約に基づきます）。</li>
+      <li><b>作曲教育</b>：学校音楽カリキュラムへの導入提案があり、三和音の原理と変換の可視化に利点があると論じられています。Isochordsは和音の質を形で捉える可視化を目指しました。</li>
+      <li><b>tonNUTZ!（Beat Kitchen）</b>：トーラスを回転・転がして三角形をタップして演奏。Stackで三角形を重ね、増・減和音は「稜線」として表示され、Cube Dance表示への切替もあります（2026-12-15に実ブラウザで確認）。限界は裏側が見えない遮蔽と、調の領域・機能の表示がない点です。</li>
+      <li><b>Chord Progressor</b>：P/L/R近傍とスケール・パレットを併用するWebアプリ。機能と近傍を併置する方向性は正しいが、7thの形・領域・距離尺度の明示は弱いと見られます。</li>
+      <li><b>Hooktheory / Hookpad</b>：Tonnetzではなく、相対表記・機能パレット・実曲データベースと次コード確率に基づく作曲支援。「実際に使われた頻度」という統計的引力は幾何学的近さと相補的です（現在の料金・機能詳細は二次情報に基づくため断定しません）。</li>
+    </ul>
+    <p class="small muted">既存ツールの共通の弱点は、(1)三和音中心で7thの形が描けない、(2)調の領域と中心マーカーがなく機能・転調・借用が見えない、(3)距離尺度が1つに固定され誤解を招く、(4)トーラスの遮蔽か展開図の無限スクロールかで迷子になる、の4点です。<span class="badge deriv">解釈</span></p>
+  </div>
+</section>
+
+<!-- ============ HISTORY ============ -->
+<section id="history">
+  <div class="sec-head">
+    <h2>歴史と、なぜ12で閉じるのか</h2>
+  </div>
+  <div class="panel" data-example="history">
+    <div class="fig-slot" data-fig="history-timeline"></div>
+    <ul class="timeline">
+      <li><span class="when">1739</span><span>Leonhard Eulerが <i>Tentamen novae theoriae musicae</i> でTonnetzを初めて記述。</span></li>
+      <li><span class="when">1858 / 1866</span><span>Ernst Naumannが再発見し、Arthur von Oettingenが広め、Hugo Riemannが和音間・調間の運動を描く道具として探求。</span></li>
+      <li><span class="when">1984 / 1987</span><span>David Lewin（Parsifal論文、<i>Generalized Musical Intervals and Transformations</i>）とBrian Hyerらが復活させ、Richard CohnらとともにNeo-Riemannian theory（新リーマン理論）となる。核心は「主音への参照なしに和音同士を直接関係づけ、近さは声部進行の効率で測る」ことで、後期ロマン派（Schubert、Liszt、Wagner、Bruckner）の半音階的和声の分析に使われます。</span></li>
+      <li><span class="when">2006 / 2011</span><span>Dmitri Tymoczkoが <i>Science</i> 論文と <i>A Geometry of Music</i> でTonnetzを一般化し、任意の和音をオービフォールド（トーラスを置換で割った空間）の点、声部進行を線分として表す枠組みを与えました。</span></li>
+    </ul>
+  </div>
+  <div class="panel" style="margin-top:14px" data-example="history-why12">
+    <h3>なぜ12で閉じるかは、STEP 1へ</h3>
+    <div class="fig-slot" data-fig="history-why12"></div>
+    <p>トーラスへの丸めとコンマ81/80のフル説明は、重複を避けて<a class="xref" href="#torus">STEP 1「なぜトーラスに閉じるのか」→</a>に一本化しました。ここでは3方向の周期（完全5度×12・長3度×3・短3度×4）だけ、図と再生で確かめられます。</p>
+  </div>
+</section>
+
+<!-- ============ TOP10 ============ -->
+<section id="top10">
+  <div class="sec-head">
+    <h2>まとめ：図にすると価値が高い対応トップ10</h2>
+    <p class="lede">復習用チェックリストです。項目をタップすると、その概念の章（図と再生つき）へ戻れます。順位は「理解が一変する度合い × 図でなければ伝わらない度合い」の提案です。<span class="badge deriv">解釈・提案</span></p>
+  </div>
+  <div class="panel">
+    <ol class="top10" id="top10List"></ol>
+    <p class="small muted" style="margin-top:12px">横断的な注意：(a)カメラは現在の和音に追従し近傍のコピーを選んで描く（トーラス表示は補助）、(b)綴り（F♯/G♭）はラベルとして保持し傾向矢印は綴りに紐付ける、(c)ベース音と転回形は三角形の頂点マーカーで示す、(d)距離尺度は常に明示する。</p>
+  </div>
+</section>
+
+<!-- ============ SOURCES ============ -->
+<section id="sources">
+  <div class="sec-head"><h2>出典と未確認事項</h2></div>
+  <div class="panel">
+    <h3>確認できなかったこと</h3>
+    <ul class="tight small">
+      <li>日本語の学術文献におけるTonnetzの標準訳語・定訳は確認できなかったため、「トーンネット」と音写しています。</li>
+      <li>Hooktheoryの現在の料金・機能詳細は二次情報に基づくため、現行仕様として断定していません。</li>
+      <li>映画音楽におけるhexatonic poleと「不気味さ」の結び付きは二次文献の要約に基づき、一次のLehman『Hollywood Harmony』本文は未確認です。</li>
+      <li>各ツールの内部実装（距離計算の詳細等）は未確認で、限界の記述は公開ページと一般論に基づく解釈です。</li>
+    </ul>
+    <h3 style="margin-top:1em">Sources（すべて2026-12-15閲覧）</h3>
+    <ol class="sources" id="sourceList"></ol>
+  </div>
+</section>
+
+<footer>
+  <p>Tonnetzは移動コストの地図。引力は、中心と統語の矢印を重ねて初めて現れる。</p>
+</footer>
+</div>
+
+<div class="mini-player" id="miniPlayer" role="region" aria-label="例の再生パネル">
+  <div class="mini-head"><b id="miniTitle">例の再生</b>
+    <button id="miniReplay" type="button">↺ 最初から</button>
+    <button id="miniClose" type="button" aria-label="再生パネルを閉じる">✕ 閉じる</button></div>
+  <div class="mini-body">
+    <svg id="miniLattice" role="img" aria-label="再生中の格子。金色の道が変化の流れを示します"></svg>
+    <div class="mini-info">
+      <div class="chord" id="miniChord">C</div>
+      <p id="miniGeo"></p>
+      <p class="notes" id="miniNotes"></p>
+    </div>
+  </div>
+  <div class="mini-controls">
+    <button id="miniPrev" type="button">← 前へ</button>
+    <button id="miniPlay" type="button" class="primary">▶ ループ再生</button>
+    <button id="miniNext" type="button">次へ →</button>
+    <span class="loop-badge" id="miniLoopBadge" hidden>↻ ループ中・1周目</span>
+    <div class="mini-dots" id="miniDots" aria-hidden="true"></div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ---------- music geometry ----------
+   Coordinates (a,b): a = perfect-fifth steps (east), b = major-third steps (NE).
+   Fifths index f = a + 4b (major third = 4 fifths - 2 octaves). pc = 7f mod 12. */
+function noteName(f){ /* ♭デフォルト表記：ピッチクラスをフラット優先で書く */
+  var FLAT=["C","D♭","D","E♭","E","F","G♭","G","A♭","A","B♭","B"];
+  return FLAT[pcOf(f)];
+}
+function noteSpelling(f){ /* 綴りそのもの（F♯とG♭の区別が必要な説明用） */
+  var letters=[["F",-1],["C",0],["G",1],["D",2],["A",3],["E",4],["B",5]];
+  var idx=((f+1)%7+7)%7, L=letters[idx];
+  var acc=Math.round((f-L[1])/7), suffix="";
+  while(acc>0){suffix+="♯";acc--;} while(acc<0){suffix+="♭";acc++;}
+  return L[0]+suffix;
+}
+function pcOf(f){ return ((7*f)%12+12)%12; }
+function xy(a,b){ return [a + 0.5*b, -0.8660254*b]; }
+function noteAt(f, tx, ty){ /* copy of pitch-class spelling f nearest to target */
+  var best=null, bd=1e9;
+  for(var b=-6;b<=6;b++){ var a=f-4*b; var p=xy(a,b);
+    var d=(p[0]-tx)*(p[0]-tx)+(p[1]-ty)*(p[1]-ty);
+    if(d<bd){bd=d;best={f:f,a:a,b:b,x:p[0],y:p[1]};} }
+  return best;
+}
+function triad(rootF, quality, tx, ty, labelOverride){
+  var root = noteAt(rootF, tx, ty);
+  var thirdF = quality==="maj" ? rootF+4 : rootF-3;
+  var thirdAB = quality==="maj" ? [root.a, root.b+1] : [root.a+1, root.b-1];
+  var fifthAB = [root.a+1, root.b];
+  function mk(f,ab){ var p=xy(ab[0],ab[1]); return {f:f,a:ab[0],b:ab[1],x:p[0],y:p[1]}; }
+  var notes=[root, mk(thirdF,thirdAB), mk(rootF+1,fifthAB)];
+  return {kind:"tri", rootF:rootF, quality:quality, notes:notes,
+    label: labelOverride || (noteName(rootF)+(quality==="min"?"m":"")),
+    shapeClass: quality==="maj"?"hl-maj":"hl-min"};
+}
+var SEVENTH = {maj7:[0,4,1,5], m7:[0,-3,1,-2], dom7:[0,4,1,-2], m7b5:[0,-3,-6,-2], dim7:[0,-3,-6,-9]};
+var SEVENTH_SUFFIX = {maj7:"maj7", m7:"m7", dom7:"7", m7b5:"m7♭5", dim7:"dim7"};
+function seventh(rootF, type, tx, ty, labelOverride){
+  var root = noteAt(rootF, tx, ty);
+  var notes = SEVENTH[type].map(function(off){
+    return off===0 ? root : noteAt(rootF+off, root.x, root.y);
+  });
+  return {kind:"seven", rootF:rootF, quality:type, notes:notes,
+    label: labelOverride || (noteName(rootF)+SEVENTH_SUFFIX[type]), shapeClass:"hl-other"};
+}
+function customChord(label, specs, shapeClass){ /* specs: [f,tx,ty] */
+  return {kind:"custom", quality:"custom", label:label, shapeClass:shapeClass||"hl-other",
+    notes: specs.map(function(s){ return noteAt(s[0], s[1], s[2]); })};
+}
+function bandChord(shift, center){ /* diatonic band polygon + center triad */
+  var hull=[[-1,0],[-0.5,-0.866],[1.5,-0.866],[2,0]].map(function(p){return [p[0]+shift,p[1]];});
+  var c = center; c.band=hull; return c;
+}
+function centroid(notes){
+  var x=0,y=0; notes.forEach(function(n){x+=n.x;y+=n.y;});
+  return [x/notes.length, y/notes.length];
+}
+function orderedPoints(notes){
+  if(notes.length<=2) return notes.map(function(n){return [n.x,n.y];});
+  var c=centroid(notes);
+  return notes.slice().sort(function(p,q){
+    return Math.atan2(p.y-c[1],p.x-c[0]) - Math.atan2(q.y-c[1],q.x-c[0]);
+  }).map(function(n){return [n.x,n.y];});
+}
+
+/* ---------- audio: pitch is the displayed notes themselves ---------- */
+var audioCtx=null, soundOn=true;
+function midiOf(pc, isRoot){
+  var base = isRoot ? 48 : 57;
+  var m = base + ((pc - (base%12) + 12) % 12);
+  return m;
+}
+function freqOf(midi){ return 440*Math.pow(2,(midi-69)/12); }
+function playChord(chord){
+  if(!soundOn) return;
+  try{
+    if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==="suspended") audioCtx.resume();
+    var t = audioCtx.currentTime + 0.02;
+    var master = audioCtx.createGain(); master.gain.value=0.5; master.connect(audioCtx.destination);
+    chord.notes.forEach(function(n,i){
+      var f = freqOf(midiOf(pcOf(n.f), i===0));
+      [ ["triangle",0.16], ["sine",0.10] ].forEach(function(pair){
+        var o=audioCtx.createOscillator(), g=audioCtx.createGain();
+        o.type=pair[0]; o.frequency.value=f;
+        g.gain.setValueAtTime(0,t);
+        g.gain.linearRampToValueAtTime(pair[1], t+0.04);
+        g.gain.exponentialRampToValueAtTime(0.0001, t+1.6);
+        o.connect(g); g.connect(master); o.start(t); o.stop(t+1.7);
+      });
+    });
+  }catch(e){ /* audio unavailable: visual still works */ }
+}
+function notesLine(chord){
+  return "構成音：" + chord.notes.map(function(n,i){
+    return noteName(n.f) + " " + Math.round(freqOf(midiOf(pcOf(n.f), i===0))) + "Hz";
+  }).join("　") + "（平均律・A4=440Hz基準の計算値）";
+}
+
+/* ---------- lattice drawing ---------- */
+var svg = document.getElementById("lattice");
+var NS="http://www.w3.org/2000/svg";
+function el(tag, attrs, parent){
+  var e=document.createElementNS(NS,tag);
+  for(var k in attrs) e.setAttribute(k, attrs[k]);
+  if(parent) parent.appendChild(e);
+  return e;
+}
+var defs=el("defs",{},svg);
+var clip=el("clipPath",{id:"stageClip"},defs);
+var clipRect=el("rect",{x:-2.6,y:-1.9,width:5.2,height:3.8},clip);
+var gBase=el("g",{"clip-path":"url(#stageClip)"},svg),
+    gTrail=el("g",{"clip-path":"url(#stageClip)"},svg),
+    gHL=el("g",{"clip-path":"url(#stageClip)"},svg);
+function renderBase(){
+  gBase.innerHTML="";
+  var x0=viewBox[0]+0.03, y0=viewBox[1]+0.03,
+      x1=viewBox[0]+viewBox[2]-0.03, y1=viewBox[1]+viewBox[3]-0.03;
+  function inside(pt){ return pt[0]>=x0&&pt[0]<=x1&&pt[1]>=y0&&pt[1]<=y1; }
+  var a,b;
+  for(a=-9;a<=9;a++) for(b=-7;b<=7;b++){
+    var p=xy(a,b); if(!inside(p)) continue;
+    [[1,0],[0,1],[1,-1]].forEach(function(d){
+      var q=xy(a+d[0],b+d[1]); if(!inside(q)) return;
+      el("line",{x1:p[0],y1:p[1],x2:q[0],y2:q[1],"class":"lat-line"},gBase);
+    });
+  }
+  for(a=-9;a<=9;a++) for(b=-7;b<=7;b++){
+    ["maj","min"].forEach(function(q){
+      var rootF=a+4*b, p=xy(a,b);
+      var t=triad(rootF,q,p[0],p[1]);
+      if(!t.notes.every(function(n){return inside([n.x,n.y]);})) return;
+      var pts=orderedPoints(t.notes).map(function(pt){return pt[0]+","+pt[1];}).join(" ");
+      var poly=el("polygon",{points:pts,"class":"tri "+q},gBase);
+      (function(ch){ poly.addEventListener("click",function(){ selectFree(ch); }); })(t);
+    });
+  }
+  for(a=-9;a<=9;a++) for(b=-7;b<=7;b++){
+    var p2=xy(a,b);
+    if(p2[0]<x0+0.28||p2[0]>x1-0.28||p2[1]<y0+0.22||p2[1]>y1-0.05) continue;
+    el("circle",{cx:p2[0],cy:p2[1],r:0.028,"class":"note-dot"},gBase);
+    var txt=el("text",{x:p2[0],y:p2[1]-0.09,"class":"note-label"},gBase);
+    txt.textContent=noteName(a+4*b);
+  }
+}
+var viewBox=[-2.6,-1.9,5.2,3.8], viewAnim=null;
+function applyView(){
+  svg.setAttribute("viewBox",viewBox.join(" "));
+  clipRect.setAttribute("x",viewBox[0]); clipRect.setAttribute("y",viewBox[1]);
+  clipRect.setAttribute("width",viewBox[2]); clipRect.setAttribute("height",viewBox[3]);
+  renderBase();
+}
+function setView(target, animate){
+  var from=viewBox.slice(), start=null;
+  if(viewAnim) cancelAnimationFrame(viewAnim);
+  if(!animate || window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+    viewBox=target; applyView(); return;
+  }
+  function frame(ts){
+    if(!start) start=ts;
+    var k=Math.min(1,(ts-start)/550); k=1-Math.pow(1-k,3);
+    viewBox=from.map(function(v,i){return v+(target[i]-v)*k;});
+    applyView();
+    if(k<1) viewAnim=requestAnimationFrame(frame);
+  }
+  viewAnim=requestAnimationFrame(frame);
+}
+function fitView(chord, extraPts){
+  var pts=chord.notes.map(function(n){return [n.x,n.y];});
+  if(chord.band) pts=pts.concat(chord.band);
+  if(extraPts) pts=pts.concat(extraPts);
+  var xs=pts.map(function(p){return p[0];}), ys=pts.map(function(p){return p[1];});
+  var minX=Math.min.apply(null,xs), maxX=Math.max.apply(null,xs);
+  var minY=Math.min.apply(null,ys), maxY=Math.max.apply(null,ys);
+  var w=Math.max(maxX-minX+2.6, 4.6), h=w*0.72;
+  if(maxY-minY+1.7>h){ h=maxY-minY+1.7; w=h/0.72; }
+  var cx=(minX+maxX)/2, cy=(minY+maxY)/2;
+  setView([cx-w/2, cy-h/2, w, h], true);
+}
+function drawHighlight(chord, trailPts){
+  gHL.innerHTML=""; gTrail.innerHTML="";
+  if(trailPts && trailPts.length>1){
+    el("polyline",{points:trailPts.map(function(p){return p[0]+","+p[1];}).join(" "),"class":"trail"},gTrail);
+    trailPts.forEach(function(p){ el("circle",{cx:p[0],cy:p[1],r:0.045,"class":"trail-dot"},gTrail); });
+  }
+  if(chord.band){
+    el("polygon",{points:chord.band.map(function(p){return p[0]+","+p[1];}).join(" "),"class":"hl-band"},gHL);
+  }
+  var pts=orderedPoints(chord.notes);
+  var isLine = chord.notes.length>=3 && pts.every(function(p,i,arr){
+    if(i<2) return true;
+    var a=arr[0],b=arr[1];
+    return Math.abs((b[0]-a[0])*(p[1]-a[1])-(b[1]-a[1])*(p[0]-a[0]))<0.01;
+  });
+  if(isLine){
+    var sorted=chord.notes.slice().sort(function(p,q){return (p.x+p.y)-(q.x+q.y);});
+    el("polyline",{points:sorted.map(function(n){return n.x+","+n.y;}).join(" "),
+      "class":"hl-shape",fill:"none",stroke:"#c4a1ff","stroke-width":0.09,"stroke-linecap":"round",opacity:0.75},gHL);
+  }else{
+    el("polygon",{points:pts.map(function(p){return p[0]+","+p[1];}).join(" "),
+      "class":"hl-shape "+chord.shapeClass},gHL);
+  }
+  if(chord.band){
+    var c=centroid(chord.notes);
+    el("circle",{cx:c[0],cy:c[1],r:0.34,"class":"center-mark"},gHL);
+  }
+  chord.notes.forEach(function(n){
+    el("circle",{cx:n.x,cy:n.y,r:0.085,"class":"hl-note"},gHL);
+    var t=el("text",{x:n.x,y:n.y-0.14,"class":"hl-note-label"},gHL);
+    t.textContent=noteName(n.f);
+  });
+}
+
+/* ---------- presets ---------- */
+function S(chord, geo, text, sub){ return {chord:chord, geo:geo, text:text, sub:sub||""}; }
+var PRESETS=[
+ {name:"P・L・Rフリップ", steps:[
+   S(triad(0,"maj",0,0),"出発点","C▲＝C-E-G。辺を共有する三角形は2音を共有します。ここから3つの辺それぞれを軸に裏返してみます。","I"),
+   S(triad(0,"min",0,0),"P：完全5度の辺（C-G）を軸にフリップ","C▲→Cm▼。CとGを保持し、3度E→E♭が半音動くだけ。平行長短調の関係で、声部コストは1半音です。","平行短調 i"),
+   S(triad(0,"maj",0,0),"Pをもう一度","Pは対合——2回かけると元に戻ります。格子には矢印がなく、行きも帰りも同格です。","I"),
+   S(triad(3,"min",-0.5,-0.5),"R：長3度の辺（C-E）を軸にフリップ","C▲→Am▼。CとEを保持し、G→Aが全音動きます。相対長短調＝トニック代理 vi の正体です。コストは2半音。","vi（代理）"),
+   S(triad(0,"maj",0,0),"Rをもう一度","Am▼→C▲。辺を共有する代理は、幾何学的には「隣の三角形」です。","I"),
+   S(triad(4,"min",0.5,-0.5),"L：短3度の辺（E-G）を軸にフリップ","C▲→Em▼。EとGを保持し、ルートC→Bが半音動きます。代理 iii。導音の半音の近さは、三角形のフリップとして間接的に現れます。","iii（代理）")
+ ]},
+ {name:"S・N・H（頂点と離れた中心）", steps:[
+   S(triad(0,"maj",0,0),"出発点","C▲。辺ではなく頂点を中心に180°回転させると、共通音は1つになります。","I"),
+   S(triad(7,"min",0.5,-0.8),"S（Slide）：共有頂点Eを中心に180°回転","C▲→D♭m▼（C♯mとも書きます）。保持するのは3度Eのみ、ルートと5度が半音ずつ同方向に滑ります。コスト2半音。S＝L→P→Rの合成でも得られます。",""),
+   S(triad(0,"maj",0,0),"Sをもう一度","D♭m▼→C▲。頂点中心の回転も対合です。","I"),
+   S(triad(-1,"min",-0.5,0.3),"N（Nebenverwandt）：共有頂点Cを中心に180°回転","C▲→Fm▼。保持するのはルートCのみ。借用和音 iv そのもので、PLR歩数では3歩と遠く見えるのに声部コストは2半音と近い——距離の歪みの代表例です。","借用 iv"),
+   S(triad(0,"maj",0,0),"Nをもう一度","Fm▼→C▲。IV→iv→I の内声 A→A♭→G は、この往復の半音の出入りです。","I"),
+   S(triad(-4,"min",-0.5,0.8),"H（Hexatonic pole）：離れた点を中心に180°回転","C▲→A♭m▼。共通音なし、全3声部が半音動きます（コスト3半音）。映画音楽では「不気味さ」と結び付けられてきました（二次文献の要約に基づく）。","")
+ ]},
+ {name:"V→I と ii-V-I（7thで重なる）", steps:[
+   S(triad(2,"min",-1,0),"ii：Dm▼","三和音だけの ii-V-I をまず見ます。Dm▼から始まります。","ii"),
+   S(triad(1,"maj",0.5,0),"ii→V：共有頂点Dを中心に180°回転","Dm▼→G▲。異種同士なので回転です。三和音だけでは特に滑らかには見えません。","V"),
+   S(triad(0,"maj",0,0),"V→I：左へ1マス平行移動（iiiを飛び越える跳躍）","G▲→C▲。共通音はGの頂点1つだけ、間にはEm▼（iii）が挟まっています。コストは合計3半音で、C→Fと同じです。","I"),
+   S(seventh(2,"m7",-1.5,-0.8),"ii7：Dm7は平行四辺形","ここから7th版。Dm7＝Dm▼＋F▲の平行四辺形です。","ii7"),
+   S(seventh(1,"dom7",-2.5,-0.8),"V7：G7と形が大きく重なる","Dm7とG7はD・Fの2音を共有します。ガイドトーンは C→B（半音）、F→F（保持）。形同士の重なりが滑らかさの正体です。","V7"),
+   S(seventh(0,"maj7",-3.5,-0.8),"I maj7：帯が左へ滑る","G7とCmaj7はG・Bを共有し、ガイドトーンは B→B、F→E。ii-V-Iの滑らかさは三和音ではなく7thの形の重なりに宿ります。","Imaj7")
+ ]},
+ {name:"裏コードと代理", steps:[
+   S(seventh(1,"dom7",1,0),"V7：G7は台形状","G7＝G-B-D-F。2つの協和三和音に分解できない形が、ドミナントの不安定さの幾何学的対応物です。増4度B-Fは辺2本分の対角線として現れます。","V7"),
+   S(seventh(-5,"dom7",-1.5,0.8),"裏コード：D♭7へ増4度分の平行移動","G7とD♭7はガイドトーンB・Fを共有し、3度と7度の役割が入れ替わります。トーラス上ではガイドトーンの線分を共有して重なりますが、平面の展開図ではコピーがずれて離れて見えます——展開図のコピー問題そのものです。","♭II7（裏コード）"),
+   S(seventh(0,"maj7",0,0),"D♭7→Cmaj7：ベースは半音下行","Cmaj7への声部コストはG7からでもD♭7からでも3半音で等しく、違いはベースが D-G-C か D-D♭-C かです。","Imaj7"),
+   S(triad(3,"min",-0.5,-0.5),"代理 vi：Rフリップ","トニック代理は辺隣接の三角形。Am▼はC▲とC-Eの辺を共有します。","vi"),
+   S(triad(4,"min",0.5,-0.5),"代理 iii：Lフリップ","Em▼はC▲とE-Gの辺を共有。ただし機能（T/S/D）の分類は距離だけからは導けません。","iii")
+ ]},
+ {name:"借用和音（平行調の帯の重なり）", steps:[
+   S(triad(0,"maj",0,0),"I：C▲","C長調の帯とC短調の帯は「左へ3マス（♭3つ分）」ずれて重なっています。借用和音は、ずれた帯に属する近傍の三角形です。","I"),
+   S(triad(-1,"maj",-1,0),"IV：F▲（左へ1マス）","まず通常のIVへ。","IV"),
+   S(triad(-1,"min",-0.5,0.3),"iv：F▲→Fm▼ はPフリップ","3度A→A♭が半音下がります。ivの魔法は A→A♭→G という半音下行の内声にあります。","借用 iv"),
+   S(triad(0,"maj",0,0),"iv→I：A♭→Gの半音で閉じる","19世紀和声の基本形 IV-iv-I。PLR歩数ではC→Fmが3歩と遠く見えるのに、声部コストは2半音と近いのです。","I"),
+   S(triad(-4,"maj",-0.5,0.8),"♭VI：A♭▲ はP→Lの2フリップ","共通音Cを保持し、E→E♭、G→A♭と半音で動きます（コスト2）。","借用 ♭VI"),
+   S(triad(-2,"maj",-1.5,0.8),"♭VII：B♭▲","♭VI-♭VII-I はベースが全音ずつ登る「英雄的カデンツ」。ただし♭VIIはPLRでは4歩、声部コストも6半音と大きく、効く理由は格子の近さではなくベースの全音上行とモード的色彩です。幾何学が万能でない好例。","借用 ♭VII"),
+   S(triad(0,"maj",0,0),"Iへ帰還","バックドア進行 iv7-♭VII7-I は、平行短調側の ii-V を借りて「裏口」から入る進行です。","I")
+ ]},
+ {name:"セカンダリードミナント", steps:[
+   S(triad(2,"min",-1,0),"ii：Dm▼","目標の短和音から始めます。","ii"),
+   S(triad(2,"maj",0,0),"Pフリップで V/V が生まれる","Dm▼→D▲。3度F→F♯を半音上げて裏返す操作が、そのまま「5度上のGへのドミナント化」になります。F♯はGへの導音です。","V/V"),
+   S(triad(1,"maj",0.5,0),"V/V→V：左へ1マス（V→Iと同型）","解決は通常のドミナントモーションと同じ平行移動です。","V"),
+   S(triad(4,"maj",1.5,-0.8),"連鎖ドミナント：E▲から","E-A-D-G-Cの連鎖は「左へ1マスずつ進む平行移動の列」として描けます。","V/ii 的な連鎖"),
+   S(triad(3,"maj",1,0),"左へ1マス","A▲。同種同士の移行はすべて平行移動です。",""),
+   S(triad(2,"maj",0,0),"左へ1マス","D▲。","V/V"),
+   S(triad(1,"maj",0.5,0),"左へ1マス","G▲。","V"),
+   S(triad(0,"maj",0,0),"左へ1マスでIへ","C▲。連鎖の全体が、格子を左へ滑る一本の道に見えます。","I")
+ ]},
+ {name:"調の帯とモード", steps:[
+   S(bandChord(0, triad(0,"maj",0,0)),"C長調の帯（下段4点＋上段3点）","破線の平行四辺形がC長調の7音（F-C-G-D-A-E-B）の領域。金色の輪が中心＝主和音C▲です。帯の中にI・ii・iii・IV・V・viの6三角形とvii°の直線が収まります。","C Ionian"),
+   S(bandChord(1, triad(1,"maj",1,0)),"近親調転調：帯を右へ1マス平行移動","C調→G調。帯同士の重なり（6音、4〜5個の三和音）がピボットコード候補の集合そのものです。例：AmはC調のvi＝G調のii。","G Ionian"),
+   S(bandChord(0, triad(3,"min",-0.5,-0.5)),"相対モード：帯は不変、中心マーカーだけ移動","C Ionian→A Aeolian。音集合は同じで、中心がviの三角形へ移るだけです。相対短調への転調もこれです。","A Aeolian"),
+   S(bandChord(-2, triad(0,"maj",0,0)),"平行モード：中心は不変、帯が左へ2マス滑る","C Ionian→C Dorian。明るい順のモードは1段ごとに帯が左へ1マスずつ滑り、♭が1つ増えます。特徴音とは帯の縁から出入りする点のことです。","C Dorian"),
+   S(bandChord(-3, triad(0,"min",0,0)),"平行短調：帯が左へ3マス","C長調→C短調。借用和音は、このずれた帯と元の帯の重なりの中にあります。","C Aeolian（平行短調）")
+ ]},
+ {name:"ネガティブハーモニー＝180°回転", steps:[
+   S(triad(0,"maj",0,0),"I：C▲","主音Cと属音Gの辺の中点を中心に、180°回転させます。","I"),
+   S(triad(0,"min",0,0),"180°回転：C↔Gが入れ替わってCm▼","Pフリップと同じ到達和音でも、頂点対応が違います。フリップではCとGが固定され、回転ではC↔Gが入れ替わる——ベースが変わるのです。","ネガティブのI"),
+   S(seventh(1,"dom7",1,0),"V7：G7","ドミナント7も回転させます。","V7"),
+   S(customChord("Fm6",[[-1,-1,0],[-4,-0.5,0.8],[0,0,0],[2,-1.5,-0.8]]),"G7のネガティブはFm6","完全終止（V-I）は変格終止的な響きに変換されます。調の帯全体を回転させると、C長調の帯はC短調の帯に重なります。ii-V-Iは下行型の進行に写ります。","ネガティブのV"),
+   S(triad(0,"min",0,0),"Cm▼へ","軸反転（ピッチ空間での鏡映）と180°回転（Tonnetz平面での点対称）は、同じ操作の異なる空間の姿です。","ネガティブのI")
+ ]},
+ {name:"dim / aug の落とし戸", steps:[
+   S(seventh(5,"dim7",1.5,-0.8),"Bdim7：短3度軸上の等間隔4点の直線","減7和音は三角形ではなく直線に退化します。完全対称で増4度を2つ含み、どの音もルート（導音）として読めるため4方向・8調へ解決できます。","vii°7"),
+   S(triad(0,"maj",0,0),"直線の1点が半音動いて三角形になる","B→Cの半音でC▲へ。解決とは「直線が三角形に崩れる」ことです。綴りを変えれば別の調への落とし戸になります（異名同音転調）。","I"),
+   S(customChord("Caug",[[0,0,0],[4,0.5,-0.8],[8,1,-1.7]]),"Caug：長3度軸上の3点の直線","増三和音も直線に退化し、オクターブを3等分して3通りの綴りを持ちます。","I+"),
+   S(triad(0,"maj",0,0),"G♯→GでC▲へ","増三和音は6つの長短三和音（Weitzmann region）と1声部半音で隣接します。","I"),
+   S(customChord("Caug",[[0,0,0],[4,0.5,-0.8],[8,1,-1.7]]),"もう一度直線へ","R変換（全音の移動）の途中経過に増三和音を挿入すると、Rは半音×2歩に分解できます（Cube Dance）。","I+"),
+   S(triad(3,"min",-0.5,-0.5),"C→BでAm▼へ","同じ直線から別の三角形へも崩れられます。対称和音の多方向解決は、形の対称性そのものです。","vi")
+ ]},
+ {name:"コルトレーン軸とhexatonicの環", steps:[
+   S(triad(5,"maj",1.5,-0.8),"B▲","コルトレーン・チェンジは長3度離れた3つの調（Giant StepsではB・G・E♭）を巡ります。","B調"),
+   S(triad(1,"maj",1,0),"長3度軸を左下へ","G▲。3つの主和音が長3度軸上に一直線に並びます。五度圏では各調は4歩離れ、共有音は3/7にすぎません。","G調"),
+   S(triad(-3,"maj",0.5,0.8),"さらに長3度下へ","E♭▲。五度圏では遠いものが、格子では一直線の近さです。","E♭調"),
+   S(triad(0,"maj",0,0),"hexatonic cycle：C▲から","PとLを交互にかけると6和音で閉じる環になります。各歩1声部半音の「最大の滑らかさ」。",""),
+   S(triad(0,"min",0,0),"P","Cm▼。",""),
+   S(triad(-4,"maj",-0.5,0.8),"L","A♭▲。機能和声では説明しにくい長3度関係の連鎖が、滑らかな声部進行を持ちます。",""),
+   S(triad(-4,"min",-0.5,0.8),"P","A♭m▼。",""),
+   S(triad(4,"maj",0.5,-0.8),"L","E▲。映画音楽の「驚異」の場面では、ドミナントを介さずLやSで長和音同士をつなぐ用法が記録されています。",""),
+   S(triad(4,"min",0.5,-0.8),"P","Em▼。",""),
+   S(triad(0,"maj",0,0),"Lで環が閉じる","C▲へ帰還。音素材は半音と短3度が交互する六音音階です。","")
+ ]}
+];
+
+/* ---------- stage state ---------- */
+var curPreset=0, curStep=0, curChord=null, playing=false, playTimer=null, loopCount=1;
+var presetsEl=document.getElementById("presets");
+PRESETS.forEach(function(p,i){
+  var b=document.createElement("button");
+  b.type="button"; b.textContent=p.name; b.setAttribute("aria-pressed", i===0?"true":"false");
+  b.addEventListener("click",function(){ stopPlay(); miniStop(); curPreset=i; showStep(0,true); });
+  presetsEl.appendChild(b);
+});
+function markPresetButtons(active){
+  Array.prototype.forEach.call(presetsEl.children,function(b,i){
+    b.setAttribute("aria-pressed", i===active?"true":"false");
+  });
+}
+function showStep(i, sound){
+  var steps=PRESETS[curPreset].steps;
+  curStep=Math.max(0,Math.min(steps.length-1,i));
+  var s=steps[curStep];
+  curChord=s.chord;
+  markPresetButtons(curPreset);
+  document.getElementById("chordLabel").textContent=s.chord.label;
+  document.getElementById("chordSub").textContent=s.sub;
+  document.getElementById("stepText").innerHTML='<span class="geo"></span> ';
+  document.querySelector("#stepText .geo").textContent=s.geo+"。";
+  document.getElementById("stepText").appendChild(document.createTextNode(s.text));
+  document.getElementById("notesLine").textContent=notesLine(s.chord);
+  var trail=steps.slice(0,curStep+1).map(function(st){return centroid(st.chord.notes);});
+  drawHighlight(s.chord, trail);
+  fitView(s.chord, trail);
+  document.getElementById("prevBtn").disabled = curStep===0;
+  document.getElementById("nextBtn").disabled = curStep===steps.length-1;
+  var dots=document.getElementById("dots"); dots.innerHTML="";
+  steps.forEach(function(_,j){
+    var d=document.createElement("i"); if(j===curStep)d.className="on"; dots.appendChild(d);
+  });
+  updateTransformButtons();
+  if(sound) playChord(s.chord);
+}
+function selectFree(chord){
+  stopPlay(); miniStop(); curChord=chord; markPresetButtons(-1);
+  document.getElementById("chordLabel").textContent=chord.label;
+  document.getElementById("chordSub").textContent=chord.quality==="maj"?"長三和音 ▲":"短三和音 ▼";
+  document.getElementById("stepText").textContent="自由探索中。下のP・L・R・S・N・Hボタンで、この三角形に変換をかけてみてください。プリセットに戻るには上のチップを押します。";
+  document.getElementById("notesLine").textContent=notesLine(chord);
+  document.getElementById("dots").innerHTML="";
+  document.getElementById("prevBtn").disabled=true;
+  document.getElementById("nextBtn").disabled=true;
+  drawHighlight(chord,null); fitView(chord,null);
+  updateTransformButtons();
+  playChord(chord);
+}
+document.getElementById("prevBtn").addEventListener("click",function(){ stopPlay(); miniStop(); showStep(curStep-1,true); });
+document.getElementById("nextBtn").addEventListener("click",function(){ stopPlay(); miniStop(); showStep(curStep+1,true); });
+var playBtn=document.getElementById("playBtn");
+var loopBadge=document.getElementById("loopBadge");
+function updateLoopBadge(){
+  loopBadge.hidden=!playing;
+  loopBadge.textContent="↻ ループ中・"+loopCount+"周目";
+}
+function stopPlay(){
+  playing=false; if(playTimer) clearInterval(playTimer); playTimer=null;
+  loopCount=1; updateLoopBadge();
+  playBtn.textContent="▶ 進行をループ再生";
+}
+playBtn.addEventListener("click",function(){
+  if(playing){ stopPlay(); return; }
+  miniStop();
+  var steps=PRESETS[curPreset].steps;
+  if(curStep>=steps.length-1) showStep(0,true); else playChord(curChord);
+  playing=true; loopCount=1; playBtn.textContent="■ 停止"; updateLoopBadge();
+  playTimer=setInterval(function(){
+    if(curStep>=steps.length-1){ loopCount++; showStep(0,true); updateLoopBadge(); return; }
+    showStep(curStep+1,true);
+  },1700);
+});
+var soundBtn=document.getElementById("soundBtn");
+soundBtn.addEventListener("click",function(){
+  soundOn=!soundOn;
+  soundBtn.textContent="音："+(soundOn?"オン":"オフ");
+  soundBtn.setAttribute("aria-pressed", soundOn?"true":"false");
+});
+
+/* transforms applied to current triad */
+var TRANSFORMS=[
+ {sym:"P", name:"Parallel", maj:{q:"min",df:0},  min:{q:"maj",df:0},  desc:"5度の辺でフリップ（3度が半音）"},
+ {sym:"L", name:"Leading-tone", maj:{q:"min",df:4}, min:{q:"maj",df:-4}, desc:"短3度の辺でフリップ（ルートが半音）"},
+ {sym:"R", name:"Relative", maj:{q:"min",df:3},  min:{q:"maj",df:-3}, desc:"長3度の辺でフリップ（5度が全音）"},
+ {sym:"S", name:"Slide", maj:{q:"min",df:7},  min:{q:"maj",df:-7}, desc:"3度の頂点で180°回転"},
+ {sym:"N", name:"Nebenverwandt", maj:{q:"min",df:-1}, min:{q:"maj",df:1}, desc:"ルートの頂点で180°回転"},
+ {sym:"H", name:"Hexatonic pole", maj:{q:"min",df:-4}, min:{q:"maj",df:4}, desc:"離れた中心で180°回転（共通音なし）"}
+];
+var transEl=document.getElementById("transformBtns");
+var transButtons=TRANSFORMS.map(function(t){
+  var b=document.createElement("button");
+  b.type="button"; b.textContent=t.sym; b.title=t.name+"："+t.desc;
+  b.setAttribute("aria-label", t.sym+"変換 "+t.desc);
+  b.addEventListener("click",function(){
+    if(!curChord || curChord.kind!=="tri") return;
+    var rule=t[curChord.quality];
+    var c=centroid(curChord.notes);
+    var next=triad(curChord.rootF+rule.df, rule.q, c[0], c[1]);
+    stopPlay(); miniStop(); markPresetButtons(-1);
+    var from=curChord; curChord=next;
+    document.getElementById("chordLabel").textContent=next.label;
+    document.getElementById("chordSub").textContent=t.sym+"変換";
+    document.getElementById("stepText").textContent=
+      from.label+" → "+next.label+"（"+t.sym+"："+t.desc+"）。もう一度同じ変換をかけると元に戻ります（対合）。";
+    document.getElementById("notesLine").textContent=notesLine(next);
+    document.getElementById("dots").innerHTML="";
+    drawHighlight(next,[centroid(from.notes),centroid(next.notes)]);
+    fitView(next,[centroid(from.notes)]);
+    updateTransformButtons();
+    playChord(next);
+  });
+  transEl.appendChild(b);
+  return b;
+});
+function updateTransformButtons(){
+  var ok = curChord && curChord.kind==="tri";
+  transButtons.forEach(function(b){ b.disabled=!ok; });
+}
+
+/* ---------- correspondence table ---------- */
+var CORR=[
+ ["移調","形そのまま平行移動","C▲→D▲ は右へ2マス"],
+ ["V→I","左へ1マス平行移動（頂点1つ共有、間に iii が挟まる）","G▲→C▲"],
+ ["ii→V","共有頂点を中心に180°回転（▼→▲）","Dm▼→G▲（Dを共有）"],
+ ["ii-V-I（7th版）","形同士が大きく重なる帯の移動、ガイドトーンは半音線","Dm7→G7→Cmaj7"],
+ ["相対長短調（代理 vi）","Rフリップ（辺共有）","C▲↔Am▼"],
+ ["代理 iii","Lフリップ（辺共有）","C▲↔Em▼"],
+ ["裏コード","7thの形の平行移動（増4度分）、ガイドトーンの線分を共有","G7→D♭7"],
+ ["借用 iv","N（頂点共有の180°回転）、平行短調の領域の重なり","C▲→Fm▼"],
+ ["借用 ♭VI / ♭III","2回フリップ（PL / PR）","C→A♭、C→E♭"],
+ ["近親調転調","調の帯領域を左右1マス平行移動、重なりがピボット","C調→G調（右1）"],
+ ["平行調・モード変更","帯領域を左へ平行移動（♭側）、中心は固定","C Ionian→C Dorian（左2）"],
+ ["相対モード変更","帯領域は不変、中心マーカーだけ移動","C Ionian→A Aeolian"],
+ ["セカンダリードミナント","目標の短和音のPフリップで生成、解決はV→Iと同型","Dm▼→D▲（V/V）→G▲"],
+ ["ディミニッシュ解決","短3度軸上の直線が三角形に「崩れる」","B-D-F（直線）→C▲"],
+ ["オーグメント解決","長3度軸上の直線の1点が半音動いて三角形化","C-E-G♯（直線）→C▲/Am▼等6通り"],
+ ["7thコード","平行四辺形／台形／直線への退化","Cmaj7＝C▲＋Em▼"],
+ ["ネガティブハーモニー","主音-属音辺の中点を中心に180°回転","C▲→Cm▼（C↔G入替）、G7→Fm6"],
+ ["コルトレーン・チェンジ","長3度軸方向への領域の跳躍（3調が一直線）","B-G-E♭"],
+ ["五度圏の明暗","横軸方向の位置（右＝♯側／明、左＝♭側／暗）※比喩","C→G→D…／C→F→B♭…"]
+];
+var CORR_LINK=["#mechanism","#readings","#readings","#readings","#transforms","#transforms","#readings","#readings","#readings","#readings","#scale","#scale","#readings","#seventh","#seventh","#seventh","#seventh","#scale","#scale"];
+document.getElementById("corrBody").innerHTML = CORR.map(function(r,i){
+  return "<tr><td><a href='"+CORR_LINK[i]+"'>"+r[0]+" <span>詳しく →</span></a></td><td class='figcell'><div class='fig-slot' data-fig='corr"+i+"'></div></td><td>"+r[1]+"</td><td class='ex'>"+r[2]+"<br><button type='button' class='play-ex' data-example='corr"+i+"'>▶ 流れをループ再生</button></td></tr>";
+}).join("");
+
+/* ---------- transform cards ---------- */
+var TCARDS=[
+ ["P","Parallel","保持する辺：完全5度 C-G","C▲↔Cm▼（E↔E♭）。5度の辺を軸にフリップ／辺中点を中心に180°回転。声部コスト1半音。"],
+ ["R","Relative","保持する辺：長3度 C-E","C▲↔Am▼（G↔A）。長3度の辺を軸にフリップ。声部コスト2半音（全音）。"],
+ ["L","Leading-tone exchange","保持する辺：短3度 E-G","C▲↔Em▼（C↔B）。短3度の辺を軸にフリップ。声部コスト1半音。"],
+ ["S","Slide","保持：3度のみ1音（E）","C▲↔D♭m▼。共有頂点（3度）を中心に180°回転。ルートと5度が半音ずつ同方向。コスト2半音。S＝L→P→R。"],
+ ["N","Nebenverwandt","保持：ルートのみ1音（C）","C▲↔Fm▼。共有頂点（ルート）を中心に180°回転。短3度の両端が半音ずつ。コスト2半音。N＝R→L→P。"],
+ ["H","Hexatonic pole","保持：なし","C▲↔A♭m▼。離れた点を中心に180°回転。全3声部が半音。コスト3半音。H＝L→P→L。"]
+];
+document.getElementById("transformCards").innerHTML = TCARDS.map(function(c){
+  return "<article class='tcard' data-example='trans-"+c[0]+"'><div class='sym'>"+c[0]+"</div><b>"+c[1]+"</b>"+
+    "<div class='fig-slot' data-fig='trans-"+c[0]+"'></div>"+
+    "<p><b>"+c[2]+"</b></p><p>"+c[3]+"</p></article>";
+}).join("");
+
+/* ---------- 7th shape mini diagrams ---------- */
+var SHAPES=[
+ {chord:seventh(0,"maj7",0,0), title:"Cmaj7", text:"C▲とEm▼がE-G辺を共有する平行四辺形（L関係のペア）"},
+ {chord:seventh(0,"m7",0,0), title:"Cm7", text:"Cm▼とE♭▲がE♭-G辺を共有する平行四辺形（反転向き）"},
+ {chord:seventh(0,"dom7",0,0), title:"C7", text:"C▲にB♭の点が付いた台形状。E-B♭の増4度の線分は格子点Gを通過。2つの協和三和音に分解できない"},
+ {chord:seventh(0,"m7b5",0,0), title:"Cm7♭5", text:"C7の反転形。C7とm7♭5は同じ集合クラス[0258]"},
+ {chord:seventh(5,"dim7",1.5,-0.8), title:"Bdim7", text:"短3度軸上の等間隔4点の直線。4歩で元の音に戻る"},
+ {chord:customChord("Csus4",[[0,0,0],[-1,-1,0],[1,1,0]]), title:"Csus4（参考）", text:"5度軸上の水平な直線。CmMaj7は増三和音の直線E♭-G-BにCが付いた形になる"}
+];
+var shapeGrid=document.getElementById("shapeGrid");
+SHAPES.forEach(function(s,si){
+  var card=document.createElement("article"); card.className="shape-card";
+  var mini=document.createElementNS(NS,"svg");
+  var pts=s.chord.notes.map(function(n){return [n.x,n.y];});
+  var xs=pts.map(function(p){return p[0];}), ys=pts.map(function(p){return p[1];});
+  var minX=Math.min.apply(null,xs)-0.55, maxX=Math.max.apply(null,xs)+0.55;
+  var minY=Math.min.apply(null,ys)-0.55, maxY=Math.max.apply(null,ys)+0.55;
+  mini.setAttribute("viewBox",[minX,minY,maxX-minX,maxY-minY].join(" "));
+  var mdefs=el("defs",{},mini);
+  var mclip=el("clipPath",{id:"miniClip"+Math.random().toString(36).slice(2,8)},mdefs);
+  el("rect",{x:minX,y:minY,width:maxX-minX,height:maxY-minY},mclip);
+  var mwrap=el("g",{"clip-path":"url(#"+mclip.id+")"},mini);
+  mini.setAttribute("role","button"); mini.setAttribute("tabindex","0");
+  mini.setAttribute("aria-label", s.title+"を鳴らす");
+  /* faint lattice behind */
+  for(var a=-4;a<=5;a++) for(var b=-4;b<=4;b++){
+    var p=xy(a,b);
+    [[1,0],[0,1],[1,-1]].forEach(function(d){
+      var q=xy(a+d[0],b+d[1]);
+      if(p[0]<minX||p[0]>maxX||p[1]<minY||p[1]>maxY||q[0]<minX||q[0]>maxX||q[1]<minY||q[1]>maxY) return;
+      el("line",{x1:p[0],y1:p[1],x2:q[0],y2:q[1],"class":"lat-line"},mwrap);
+    });
+  }
+  var ordered=orderedPoints(s.chord.notes);
+  var isLine = ordered.every(function(p,i,arr){
+    if(i<2) return true; var A=arr[0],B=arr[1];
+    return Math.abs((B[0]-A[0])*(p[1]-A[1])-(B[1]-A[1])*(p[0]-A[0]))<0.01;
+  });
+  if(isLine){
+    var sorted=s.chord.notes.slice().sort(function(p,q){return (p.x+p.y)-(q.x+q.y)||p.x-q.x;});
+    el("polyline",{points:sorted.map(function(n){return n.x+","+n.y;}).join(" "),
+      fill:"none",stroke:"#c4a1ff","stroke-width":0.09,"stroke-linecap":"round",opacity:0.8},mwrap);
+  }else{
+    el("polygon",{points:ordered.map(function(p){return p[0]+","+p[1];}).join(" "),
+      "class":"hl-shape hl-other"},mwrap);
+  }
+  s.chord.notes.forEach(function(n){
+    el("circle",{cx:n.x,cy:n.y,r:0.085,"class":"hl-note"},mwrap);
+    var t=el("text",{x:n.x,y:n.y-0.15,"class":"hl-note-label"},mwrap);
+    t.textContent=noteName(n.f);
+  });
+  mini.addEventListener("click",function(){ stopPlay(); miniStop(); playChord(s.chord); });
+  mini.addEventListener("keydown",function(ev){ if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();stopPlay();miniStop();playChord(s.chord);} });
+  card.appendChild(mini);
+  var cap=document.createElement("div");
+  cap.innerHTML="<b></b><p></p><button type='button' class='play-ex' data-example='shape"+si+"'>▶ 流れをループ再生</button>";
+  cap.querySelector("b").textContent=s.title;
+  cap.querySelector("p").textContent=s.text;
+  card.appendChild(cap);
+  shapeGrid.appendChild(card);
+});
+
+/* ---------- distance metrics ---------- */
+var DIST=[
+ {prog:"C→Em（L）", ex:"dist-em", steps:1, common:2, semi:1},
+ {prog:"C→Cm（P）", ex:"dist-cm", steps:1, common:2, semi:1},
+ {prog:"C→Am（R）", ex:"dist-am", steps:1, common:2, semi:2},
+ {prog:"C→E（LP）", ex:"dist-e", steps:2, common:1, semi:2},
+ {prog:"C→A♭（PL）", ex:"dist-ab", steps:2, common:1, semi:2},
+ {prog:"C→F（RL）", ex:"dist-f", steps:2, common:1, semi:3},
+ {prog:"C→G（LR）", ex:"dist-g", steps:2, common:1, semi:3},
+ {prog:"C→Fm（N）", ex:"dist-fm", steps:3, common:1, semi:2},
+ {prog:"C→A♭m（H）", ex:"dist-abm", steps:3, common:0, semi:3},
+ {prog:"C→Dm", ex:"dist-dm", steps:3, common:1, semi:5}
+];
+var METRIC_LABEL={steps:"PLR歩数", common:"共通音", semi:"総半音移動"};
+function renderDist(metric){
+  var max=Math.max.apply(null, DIST.map(function(d){return d[metric];}));
+  var rows=DIST.slice().sort(function(a,b){
+    return metric==="common" ? b[metric]-a[metric] : a[metric]-b[metric];
+  });
+  document.getElementById("distList").innerHTML=rows.map(function(d){
+    var w=max? Math.round(d[metric]/max*100):0;
+    return "<div class='dist-row'><span><b>"+d.prog+"</b><br><button type='button' class='play-ex' data-example='"+d.ex+"'>▶ ループ再生</button></span>"+
+      "<span class='bar'><i style='width:"+w+"%'></i></span>"+
+      "<span class='dist-val'>"+METRIC_LABEL[metric]+" "+d[metric]+
+      "<br>歩"+d.steps+"・共"+d.common+"・半"+d.semi+"</span></div>";
+  }).join("");
+}
+document.getElementById("distToggle").addEventListener("click",function(ev){
+  var btn=ev.target.closest("button"); if(!btn) return;
+  Array.prototype.forEach.call(this.children,function(b){
+    b.setAttribute("aria-pressed", b===btn?"true":"false");
+  });
+  renderDist(btn.getAttribute("data-metric"));
+});
+renderDist("steps");
+
+/* ---------- top10 & sources ---------- */
+var TOP10=[
+ ["辺フリップ P/L/R","保持される2音と動く1音。代理・相対調・平行調の最小単位。","#transforms"],
+ ["調の帯領域＋中心マーカー","転調・ピボット・相対／平行モード・借用が一枚で見える。","#scale"],
+ ["7thコードの形と ii-V-I／裏コードの重なり","三和音だけでは「遠く」見えるジャズの中心進行の正体。","#readings"],
+ ["借用和音＝平行調の帯のスライド","iv・♭VI・♭IIIが影の帯のどこに住むか。","#readings"],
+ ["セカンダリードミナント＝Pフリップ生成","生成も解決も既出の操作で説明できる。","#readings"],
+ ["ネガティブハーモニー＝180°回転","フリップと同じ到達和音でも頂点対応が違う。","#seventh"],
+ ["対称和音の落とし戸（dim7／aug の直線）","遠隔転調の近道は形の対称性。","#seventh"],
+ ["半音階的メディアントと hexatonic cycle","五度圏で遠いものが格子では近い。","#transforms"],
+ ["距離の3尺度トグル","歩数／共通音／総半音移動で順位が逆転する。","#distance"],
+ ["V→I の跳躍と引力の外部レイヤー","説明できることとできないことの境界そのもの。","#limits"]
+];
+document.getElementById("top10List").innerHTML=TOP10.map(function(t,i){
+  return "<li><span class='box' aria-hidden='true'>"+(i+1)+"</span><div><a href='"+t[2]+"'>"+t[0]+" <span>→ 章へ</span></a><p>"+t[1]+"</p></div></li>";
+}).join("");
+
+var SOURCES=[
+ ["Tonnetz, Wikipedia","https://en.wikipedia.org/wiki/tonnetz"],
+ ["Neo-Riemannian theory, Wikipedia","https://en.wikipedia.org/wiki/Neo-Riemannian_theory"],
+ ["Open Music Theory, Neo-Riemannian Triadic Progressions","https://pressbooks.nebraska.edu/openmusictheory/chapter/neo-riemannian-triadic-progressions/"],
+ ["Tymoczko, The Geometry of Musical Chords, Science 2006","https://www.cs.huji.ac.il/w~kirk/testfiles/72.pdf"],
+ ["Bergstrom et al., Isochords（7thコードの形の図）","https://www.researchgate.net/figure/Here-we-see-the-structured-representation-of-the-seventh-chords-From-left-to-right_fig4_221474662"],
+ ["Negative harmony, Wikipedia","https://en.wikipedia.org/wiki/Negative_Harmony"],
+ ["Producer Hive, What is Negative Harmony","https://producerhive.com/music-theory/what-is-negative-harmony/"],
+ ["Borrowed Chords and Modal Interchange, PianoCopilot","https://www.pianocopilot.com/learn/borrowed-chords"],
+ ["The Mechanics of Modulation, Columbia College Music Theory","https://cc-musictheory.netlify.app/chapter-18"],
+ ["Secondary dominants and tonicisation","https://quantlabs.co/draft/music/secondary/"],
+ ["Tritone Substitution as a Distance Map","https://giantstepsjazzlab.com/analysis/tritone-substitution-distance-map"],
+ ["Jazz and pop harmony（ガイドトーン）","https://quantlabs.co/draft/music/jazz-pop/"],
+ ["Modes From Brightest to Darkest, PianoCopilot","https://pianocopilot.com/learn/modes-brightest-to-darkest"],
+ ["Enharmonic Modulation, Columbia College Music Theory","https://cc-musictheory.netlify.app/chapter-24"],
+ ["Coltrane changes / Giant Steps","https://teozeng.dev/explainer-videos/music/part39.html"],
+ ["A Neo-Riemannian Approach to Jazz Analysis","https://pdfs.semanticscholar.org/7464/e73193cb3a6e047774df0ac49fbf7d321f05.pdf"],
+ ["Chromatic mediants, Armon.ai","https://armonai.app/en/lessons/chromatic-mediants"],
+ ["Hooktheory tool overview, MusicianStack","https://musicianstack.com/tools/hooktheory/"],
+ ["tonNUTZ!, Beat Kitchen（2026-12-15 実ブラウザで確認）","https://beatkitchen.io/tonnutz/"],
+ ["Baez, The Mathematics of Tuning Systems","https://math.ucr.edu/home/baez/tuning_book/"],
+ ["Diatonic scale, Wikipedia","https://en.wikipedia.org/wiki/Diatonic_scale"],
+ ["5-Dimensional Tonnetz for Nearly Symmetric Hexachords","https://arxiv.org/pdf/1806.06703"],
+ ["Tonnetze in School Music Curricula, 2023","https://cogsci-journal.uni-osnabrueck.de/wp-content/uploads/2024/02/An_Approach_to_Include_Tonnetze_in_School_s_Music_Class_Curricula_and_Why_This_Can_Be_a_Good_Idea.pdf"],
+ ["Chord Progressor","https://chordprogressor.pages.dev/?prog=Am-C-Cm"],
+ ["A progression is a path, Acoustics & Music Theory","https://www.acoustics-music-theory.com/essays/a-progression-is-a-path/"]
+];
+document.getElementById("sourceList").innerHTML=SOURCES.map(function(s){
+  return "<li>"+s[0]+" — <a href='"+s[1]+"' target='_blank' rel='noopener'>"+s[1]+"</a></li>";
+}).join("");
+
+/* ---------- illustrated figures for every concept (図説) ----------
+   Small Tonnetz diagrams reusing the same geometry as the main lattice:
+   ghost outline = before, solid shape = after, gold arrow = the move. */
+var FIG_N=0;
+function FT(f,q,x,y,label){ return triad(f,q,x,y,label); }
+function FV(f,type,x,y,label){ return seventh(f,type,x,y,label); }
+function FC(label,specs){ return customChord(label,specs); }
+function FCH(c,opts){ opts=opts||{}; opts.c=c; return opts; }
+function bandDown(s){ return [[-1+s,0],[-0.5+s,-0.866],[1.5+s,-0.866],[2+s,0]]; }
+function bandUp(s){ return [[-1+s,0],[-0.5+s,0.866],[1.5+s,0.866],[2+s,0]]; }
+function withCap(spec,caption,notes){
+  var s={}; for(var k in spec) s[k]=spec[k];
+  s.caption=caption; if(notes!==undefined) s.notes=notes; return s;
+}
+function fifthsAxis(caption){
+  var names=["B♭","F","C","G","D","A","E"], pts=[], annos=[];
+  names.forEach(function(n,i){ pts.push({x:i-3,y:0,label:n}); });
+  annos.push({x:-3,y:0.62,text:"♭側・暗い側",size:0.3});
+  annos.push({x:3,y:0.62,text:"♯側・明るい側",size:0.3});
+  annos.push({x:0,y:-0.68,text:"右へ1歩＝完全5度上行（調号♯1つ増）",size:0.3});
+  return {noLattice:true,points:pts,annos:annos,chordLabels:false,
+    lines:[{pts:[[-3.4,0],[3.4,0]],color:"#a9b4dd",width:0.035}],caption:caption,pad:0.55};
+}
+function torusCircle(caption){
+  var names=["C","G","D","A","E","B","F♯","D♭","A♭","E♭","B♭","F"], pts=[], annos=[], ring=[];
+  names.forEach(function(n,i){
+    var a=-Math.PI/2 + i*Math.PI/6, x=Math.cos(a)*1.55, y=Math.sin(a)*1.55;
+    pts.push({x:x,y:y}); ring.push([x,y]);
+    annos.push({x:Math.cos(a)*1.95,y:Math.sin(a)*1.95+0.09,text:n,size:0.3});
+  });
+  ring.push(ring[0]);
+  annos.push({x:0,y:-0.12,text:"完全5度×12",size:0.34});
+  annos.push({x:0,y:0.3,text:"＝7オクターブで閉じる",size:0.27});
+  return {noLattice:true,points:pts,annos:annos,chordLabels:false,
+    lines:[{pts:ring,color:"#c4a1ff",width:0.035}],caption:caption,pad:0.5};
+}
+function ringSpec(labels,caption,centerText){
+  var pts=[],annos=[],ring=[],n=labels.length;
+  labels.forEach(function(lb,i){
+    var a=-Math.PI/2 + i*2*Math.PI/n, x=Math.cos(a)*1.5, y=Math.sin(a)*1.5;
+    pts.push({x:x,y:y}); ring.push([x,y]);
+    annos.push({x:Math.cos(a)*1.92,y:Math.sin(a)*1.92+0.09,text:lb,size:0.32});
+  });
+  ring.push(ring[0]);
+  if(centerText) annos.push({x:0,y:0.1,text:centerText,size:0.3});
+  return {noLattice:true,points:pts,annos:annos,chordLabels:false,
+    lines:[{pts:ring,color:"#ffd9a0",width:0.035}],caption:caption,pad:0.55};
+}
+function timelineSpec(){
+  var items=[["1739","Euler"],["1866","Oettingen"],["1987","Lewin / Hyer"],["2006","Tymoczko"]],
+      pts=[],annos=[];
+  items.forEach(function(it,i){
+    var x=i*2.1-3.15; pts.push({x:x,y:0});
+    annos.push({x:x,y:-0.42,text:it[0],size:0.34});
+    annos.push({x:x,y:0.55,text:it[1],size:0.28});
+  });
+  annos.push({x:0,y:1.15,text:"純正律の無限格子 → 平均律のトーラス → 変換理論 → 一般化",size:0.29});
+  return {noLattice:true,points:pts,annos:annos,chordLabels:false,
+    lines:[{pts:[[-3.7,0],[3.7,0]],color:"#a9b4dd",width:0.035}],
+    caption:"<b>図説：</b>左から右へ年代順。下の年表と対応します。",pad:0.55};
+}
+function why12Spec(){
+  var rows=[
+    ["完全5度 ×12 ＝ 7オクターブ",12],
+    ["長3度 ×3 ＝ 1オクターブ",3],
+    ["短3度 ×4 ＝ 1オクターブ",4]
+  ], pts=[],annos=[],lines=[];
+  rows.forEach(function(r,ri){
+    var y=ri*0.95-0.95;
+    annos.push({x:-3.9,y:y+0.1,text:r[0],size:0.3,anchor:"start"});
+    var step=3.4/r[1];
+    for(var i=0;i<=r[1];i++) pts.push({x:0.4+i*step,y:y,r:0.07});
+    lines.push({pts:[[0.4,y],[0.4+r[1]*step,y]],color:"#c4a1ff",width:0.03});
+  });
+  return {noLattice:true,points:pts,annos:annos,lines:lines,chordLabels:false,
+    caption:"<b>図説：</b>3方向とも、点の列の右端がオクターブに一致するのを見てください。",pad:0.5};
+}
+function commaSpec(){
+  var names=["F","C","G","D","A","E"],pts=[],annos=[];
+  names.forEach(function(n,i){ pts.push({x:i-1,y:0,label:n}); });
+  annos.push({x:1.5,y:-0.75,text:"完全5度を4回登ったE",size:0.3});
+  annos.push({x:0.5,y:0.85,text:"Cから長3度直接のE",size:0.3});
+  annos.push({x:3.1,y:0.85,text:"ずれ 81/80（約21.5セント）",size:0.3});
+  return {noLattice:true,points:pts,annos:annos,chordLabels:false,
+    lines:[{pts:[[-1,0],[4,0]],color:"#a9b4dd",width:0.035},
+           {pts:[[0,0],[2.2,0.55]],color:"#ff8fb3",width:0.04,dashed:true}],
+    caption:"<b>図説：</b>2つのEのずれ（81/80）の位置を見てください。",pad:0.55};
+}
+
+/* shared base diagrams */
+var D = {
+  parallel:{chords:[FCH(FT(1,"maj",1,0),{ghost:true}),FCH(FT(0,"maj",0,0))],arrows:[[0,1]]},
+  rotation:{chords:[FCH(FT(0,"maj",0,0),{ghost:true}),FCH(FT(0,"min",0,0))],
+    centers:[[0.5,0]],arrows:[[0,1]],
+    annos:[{x:0.5,y:1.25,text:"回転中心＝辺の中点",size:0.24}]},
+  bandC:{bands:[{pts:bandDown(0)}],chords:[FCH(FT(0,"maj",0,0)),FCH(FT(3,"min",-0.5,-0.5),{ghost:true})],
+    annos:[{x:0.5,y:0.42,text:"C長調の帯（7音）",size:0.24}]},
+  point:{points:[{x:0,y:0,r:0.16,label:"C"}],
+    annos:[{x:0,y:0.62,text:"C4もC5も同じ点",size:0.27},{x:0,y:-0.72,text:"音域・転回形は写らない",size:0.24}],chordLabels:false,pad:0.85},
+  lines3:{points:[{x:0,y:0,label:"C"},{x:1,y:0,label:"G"},{x:0.5,y:-0.866,label:"E"}],
+    lines:[{pts:[[0,0],[1,0]],color:"#ffd9a0",width:0.045},
+           {pts:[[0,0],[0.5,-0.866]],color:"#3fd0dc",width:0.045},
+           {pts:[[0.5,-0.866],[1,0]],color:"#ff8fb3",width:0.045}],
+    annos:[{x:0.5,y:0.34,text:"完全5度",size:0.23},{x:-0.42,y:-0.42,text:"長3度",size:0.23},
+           {x:1.18,y:-0.42,text:"短3度",size:0.23}],chordLabels:false},
+  triPair:{chords:[FCH(FT(0,"maj",0,0)),FCH(FT(3,"min",-0.5,-0.5))],
+    annos:[{x:0.25,y:0.4,text:"▲長",size:0.24},{x:-0.55,y:-1.25,text:"▼短",size:0.24}]},
+  neighbors:{chords:[FCH(FT(0,"maj",0,0)),FCH(FT(0,"min",0,0),{ghost:true}),
+      FCH(FT(3,"min",-0.5,-0.5),{ghost:true}),FCH(FT(4,"min",0.5,-0.5),{ghost:true})]},
+  cWorld:{chords:[FCH(FT(0,"maj",0,0)),FCH(FT(-1,"maj",-1,0),{ghost:true}),
+      FCH(FT(1,"maj",1,0),{ghost:true}),FCH(FT(3,"min",-0.5,-0.5),{ghost:true}),
+      FCH(FT(4,"min",0.5,-0.5),{ghost:true}),FCH(FT(0,"min",0,0),{ghost:true})]},
+  path:{chords:[FCH(FT(2,"min",-1,0),{ghost:true}),FCH(FT(1,"maj",-2,-1),{ghost:true}),FCH(FT(0,"maj",-3.5,-0.8))],
+    arrows:[[0,1],[1,2]]},
+  viJump:{chords:[FCH(FT(1,"maj",1,0),{ghost:true}),FCH(FT(4,"min",0.5,-0.5)),FCH(FT(0,"maj",0,0))],
+    arrows:[[[1.5,-0.1],[0.55,-0.1]]],
+    annos:[{x:1.02,y:0.32,text:"iiiを飛び越える",size:0.22}]},
+  iiVI7:{chords:[FCH(FV(2,"m7",-1.5,-0.8),{ghost:true}),FCH(FV(1,"dom7",-2.5,-0.8),{ghost:true}),
+      FCH(FV(0,"maj7",-3.5,-0.8))],arrows:[[0,1],[1,2]]},
+  tritone:{chords:[FCH(FV(1,"dom7",1,0)),FCH(FV(-5,"dom7",-1.5,0.8),{ghost:true})],
+    lines:[{pts:[[1.5,-0.866],[2.5,0.866]],color:"#ff8fb3",width:0.05}],
+    annos:[{x:2.35,y:-0.15,text:"ガイドトーン B-F",size:0.22}]},
+  secondary:{chords:[FCH(FT(2,"min",-1,0),{ghost:true}),FCH(FT(2,"maj",0,0)),FCH(FT(1,"maj",-2,-1),{ghost:true})],
+    arrows:[[0,1],[1,2]],
+    annos:[{x:-1,y:0.42,text:"Pフリップで生成",size:0.22}]},
+  bandShift:{bands:[{pts:bandDown(0),ghost:true},{pts:bandDown(1)}],
+    chords:[FCH(FT(0,"maj",0,0),{ghost:true}),FCH(FT(1,"maj",1,0))],
+    arrows:[[[0.5,0.35],[1.5,0.35]]],
+    annos:[{x:1,y:0.68,text:"帯を右へ1マス",size:0.23}]},
+  relativeMode:{bands:[{pts:bandDown(0)}],
+    chords:[FCH(FT(0,"maj",0,0),{ghost:true}),FCH(FT(3,"min",-0.5,-0.5))],arrows:[[0,1]],
+    annos:[{x:0.5,y:0.42,text:"帯は不変・中心だけ移動",size:0.23}]},
+  parallelMode:{bands:[{pts:bandDown(0),ghost:true},{pts:bandDown(-2)}],
+    points:[{x:0,y:0,r:0.13,label:"C"}],
+    arrows:[[[0.6,0.35],[-1.4,0.35]]],
+    annos:[{x:-0.4,y:0.68,text:"中心Cは固定・帯が左へ滑る",size:0.23}],chordLabels:false},
+  borrowed:{bands:[{pts:bandDown(0)},{pts:bandUp(0),ghost:true}],
+    chords:[FCH(FT(0,"maj",0,0)),FCH(FT(-1,"min",-0.5,0.3)),FCH(FT(-4,"maj",-0.5,0.8),{ghost:true})],
+    annos:[{x:0.5,y:1.28,text:"平行短調の帯（借用の影）",size:0.23},
+           {x:0.5,y:-1.28,text:"C長調の帯",size:0.23}]},
+  mediant:{chords:[FCH(FT(0,"maj",0,0),{ghost:true}),FCH(FT(4,"maj",0.5,-0.8)),FCH(FT(-4,"maj",-0.5,0.8),{ghost:true})],
+    arrows:[[0,1]],
+    annos:[{x:1.15,y:-1.25,text:"共通音E・コスト2半音",size:0.22}]},
+  coltrane:{chords:[FCH(FT(5,"maj",1.5,-0.8),{ghost:true}),FCH(FT(1,"maj",1,0),{ghost:true}),FCH(FT(-3,"maj",0.5,0.8))],
+    arrows:[[0,1],[1,2]],
+    annos:[{x:0.1,y:-1.5,text:"長3度軸上に一直線",size:0.23}]},
+  negative:{chords:[FCH(FV(1,"dom7",1,0),{ghost:true}),
+      FCH(FC("Fm6",[[-1,-1,0],[-4,-0.5,0.8],[0,0,0],[2,-1.5,-0.8]]))],
+    centers:[[0.5,0]],arrows:[[0,1]],
+    annos:[{x:0.5,y:1.3,text:"主音-属音辺の中点で180°回転",size:0.23}]},
+  dimTrap:{chords:[FCH(FV(5,"dim7",1.5,-0.8),{ghost:true}),FCH(FT(0,"maj",0,0))],
+    arrows:[[[1.5,-0.866],[0.6,-0.2]]],
+    annos:[{x:1.9,y:0.55,text:"直線（dim7）",size:0.23},{x:0.9,y:-1.3,text:"B→Cの半音で三角形に崩れる",size:0.22}]},
+  augTrap:{chords:[FCH(FC("Caug",[[0,0,0],[4,0.5,-0.8],[8,1,-1.7]])),
+      FCH(FT(0,"maj",0,0),{ghost:true}),FCH(FT(3,"min",-0.5,-0.5),{ghost:true})],
+    annos:[{x:1.35,y:-1.35,text:"直線（aug）",size:0.23}]},
+  distReverse:{chords:[FCH(FT(0,"maj",0,0),{ghost:true}),FCH(FT(-1,"min",-0.5,0.3))],arrows:[[0,1]],
+    annos:[{x:0.1,y:1.3,text:"C→Fm：3歩なのに2半音",size:0.23}]},
+  distReverse2:{chords:[FCH(FT(0,"maj",0,0),{ghost:true}),FCH(FT(-1,"maj",-1,0))],arrows:[[0,1]],
+    annos:[{x:0,y:0.55,text:"C→F：2歩なのに3半音",size:0.23}]},
+  gravity:{chords:[FCH(FT(1,"maj",1,0),{ghost:true}),FCH(FT(0,"maj",0,0))],
+    arrows:[[[1.45,0.18],[0.65,0.18]]],
+    lines:[{pts:[[0.65,-0.42],[1.45,-0.42]],color:"#a9b4dd",width:0.03,dashed:true}],
+    annos:[{x:1.05,y:0.52,text:"V→I「解決」",size:0.23},{x:1.05,y:-0.82,text:"逆向きも幾何学的に同格",size:0.22}]},
+  semitoneFar:{points:[{x:0,y:0,label:"C"},{x:0.5,y:-0.866,label:"E"},{x:1.5,y:-0.866,label:"B"}],
+    lines:[{pts:[[0,0],[0.5,-0.866],[1.5,-0.866]],color:"#ff8fb3",width:0.04,dashed:true}],
+    annos:[{x:0.75,y:-1.35,text:"半音隣のBは格子では2歩先",size:0.23}],chordLabels:false},
+  enharmonic:{points:[{x:0,y:0,r:0.15}],
+    annos:[{x:0,y:-0.55,text:"F♯＝G♭（同じ点）",size:0.27},
+           {x:-0.85,y:0.55,text:"Gへ上行したい",size:0.22},
+           {x:0.85,y:0.55,text:"Fへ下行したい",size:0.22}],
+    lines:[{pts:[[0,0],[-0.7,0.35]],color:"#3fd0dc",width:0.04},
+           {pts:[[0,0],[0.7,0.35]],color:"#ff8fb3",width:0.04}],chordLabels:false,pad:0.8},
+  functionCtx:{bands:[{pts:bandDown(-1),ghost:true},{pts:bandDown(0)},{pts:bandDown(1),ghost:true}],
+    chords:[FCH(FT(0,"maj",0,0))],
+    annos:[{x:-0.5,y:0.45,text:"F調ではV",size:0.22},{x:0.5,y:-1.3,text:"C調ではI",size:0.22},
+           {x:1.5,y:0.45,text:"G調ではIV",size:0.22}]},
+  octaveBass:{chords:[FCH(FT(0,"maj",0,0))],centers:[[0,0]],
+    annos:[{x:-0.55,y:0.5,text:"ベース＝C（根音位置）",size:0.22},
+           {x:0.55,y:-1.3,text:"転回形でも同じ三角形",size:0.22}]}
+};
+
+function transformSpec(sym){
+  var targets={
+    P:{c:FT(0,"min",0,0),line:[[0,0],[1,0]],cap:"<b>図説：</b>ピンクの辺C-Gが保持される辺です。"},
+    L:{c:FT(4,"min",0.5,-0.5),line:[[0.5,-0.866],[1,0]],cap:"<b>図説：</b>ピンクの辺E-Gが保持される辺です。"},
+    R:{c:FT(3,"min",-0.5,-0.5),line:[[0,0],[0.5,-0.866]],cap:"<b>図説：</b>ピンクの辺C-Eが保持される辺です。"},
+    S:{c:FT(7,"min",0.5,-0.8),center:[0.5,-0.866],cap:"<b>図説：</b>金色の丸（頂点E）が回転中心です。"},
+    N:{c:FT(-1,"min",-0.5,0.3),center:[0,0],cap:"<b>図説：</b>金色の丸（頂点C）が回転中心です。"},
+    H:{c:FT(-4,"min",-0.5,0.8),center:[0.1,0.45],cap:"<b>図説：</b>金色の丸が、三角形から離れた回転中心です。"}
+  };
+  var t=targets[sym];
+  var spec={chords:[FCH(FT(0,"maj",0,0),{ghost:true}),FCH(t.c)],arrows:[[0,1]],caption:t.cap};
+  if(t.line) spec.lines=[{pts:t.line,color:"#ff8fb3",width:0.055}];
+  if(t.center) spec.centers=[t.center];
+  return spec;
+}
+
+var FIGS={
+  "hero1":withCap(D.parallel,"<b>図説：</b>破線G▲→実線C▲。金色の矢印が移動方向です。"),
+  "hero2":withCap(D.rotation,"<b>図説：</b>金色の丸が回転中心。破線＝移動前、実線＝移動後。"),
+  "hero3":withCap(D.bandC,"<b>図説：</b>平行四辺形が帯。中の三角形がIとviです。"),
+  "mech-point":withCap(D.point,"<b>図説：</b>大きな点ひとつが音名ひとつです。"),
+  "mech-line":withCap(D.lines3,"<b>図説：</b>3色の辺が3種類の音程です。"),
+  "mech-tri":withCap(D.triPair,"<b>図説：</b>▲と▼、向きの違いを見てください。"),
+  "mech-edge":withCap(D.neighbors,"<b>図説：</b>実線C▲と、辺を共有する破線の3つを見てください。"),
+  "mech-region":withCap(D.bandC,"<b>図説：</b>平行四辺形が帯、実線が中心の三角形です。"),
+  "mech-path":withCap(D.path,"<b>図説：</b>金色の矢印をたどるのが進行の道です。"),
+  "mech-move":[
+    withCap(D.parallel,"<b>図説（同種）：</b>破線→実線、形が変わらないのを見てください。"),
+    withCap(D.rotation,"<b>図説（異種）：</b>金色の丸を中心に、▲が▼へ回ります。")
+  ],
+  "mech-torus":[
+    fifthsAxis("<b>図説（純正律）：</b>横軸を右へたどっても戻りません。"),
+    torusCircle("<b>図説（平均律）：</b>輪を一周すると元の音に戻ります。")
+  ],
+  "mech-cworld":withCap(D.cWorld,"<b>図説：</b>中心の実線C▲と、周りの破線を見比べてください。"),
+  "panel-vi":[
+    withCap(D.viJump,"<b>図説：</b>破線G▲と実線C▲の間に挟まる三角形を見てください。"),
+    withCap(D.iiVI7,"<b>図説：</b>3つの形の重なり具合を見てください。")
+  ],
+  "panel-proxy":[
+    withCap(D.neighbors,"<b>図説：</b>実線Iと辺を共有する破線の3つです。"),
+    withCap(D.tritone,"<b>図説：</b>ピンクの線分B-Fが、2つの形で共有されています。")
+  ],
+  "panel-secondary":withCap(D.secondary,"<b>図説：</b>金色の矢印を順にたどってください。"),
+  "panel-modulation":[
+    withCap(D.bandShift,"<b>図説：</b>破線の帯→実線の帯、重なる部分を見てください。"),
+    withCap(D.mediant,"<b>図説：</b>破線C▲と実線E▲が共有する頂点Eを見てください。")
+  ],
+  "panel-flip-rotate":[
+    {chords:[FCH(FT(0,"maj",0,0),{ghost:true}),FCH(FT(0,"min",0,0))],
+     lines:[{pts:[[0,0],[1,0]],color:"#ff8fb3",width:0.055}],
+     annos:[{x:0.5,y:1.3,text:"フリップ：CとGは固定",size:0.23}],
+     caption:"<b>図説（フリップ）：</b>ピンクの辺C-Gが軸。破線＝移動前、実線＝移動後。"},
+    withCap(D.rotation,"<b>図説（180°回転）：</b>金色の丸を中心に、CとGが入れ替わります。")
+  ],
+  "panel-cycles":ringSpec(["C","Cm","A♭","A♭m","E","Em"],
+    "<b>図説：</b>輪を一周する順番をたどってください。","P・L交互"),
+  "panel-symmetric":[
+    withCap(D.dimTrap,"<b>図説：</b>破線の直線と、実線の三角形を見比べてください。"),
+    withCap(D.augTrap,"<b>図説：</b>実線の直線と、崩れ先の破線の三角形です。")
+  ],
+  "panel-negative":[
+    withCap(D.negative,"<b>図説：</b>金色の丸が回転中心。破線G7→実線Fm6です。"),
+    withCap(D.borrowed,"<b>図説：</b>下の帯と上の帯の重なりを見てください。")
+  ],
+  "panel-modes":[
+    withCap(D.relativeMode,"<b>図説（相対モード）：</b>帯はそのまま、実線の三角形だけが移ります。"),
+    withCap(D.parallelMode,"<b>図説（平行モード）：</b>点Cは固定、帯だけが左へ滑ります。")
+  ],
+  "panel-fifths":[
+    fifthsAxis("<b>図説：</b>横軸の左右が♭側／♯側です。"),
+    withCap(D.coltrane,"<b>図説：</b>3つの三角形が斜め一直線に並ぶのを見てください。")
+  ],
+  "panel-distance":[
+    withCap(D.distReverse,"<b>図説：</b>破線C▲→実線Fm▼の近さを見てください。"),
+    withCap(D.distReverse2,"<b>図説：</b>破線C▲→実線F▲。下のトグルで比べられます。")
+  ],
+  "limits-callout":withCap(D.gravity,"<b>図説：</b>実線の矢印と破線の逆向き、両方あるのを見てください。"),
+  "limits-can":withCap(D.neighbors,"<b>図説：</b>実線と辺を共有する破線が最寄りです。"),
+  "limits-cannot":[
+    withCap(D.semitoneFar,"<b>図説：</b>ピンクの破線が2歩の道のりです。"),
+    withCap(D.enharmonic,"<b>図説：</b>1つの点から2方向の矢印が出ています。")
+  ],
+  "limits-criticism":[
+    commaSpec(),
+    withCap(D.octaveBass,"<b>図説：</b>同じ三角形でも注記の2通りがあるのを見てください。")
+  ],
+  "limits-practice":[
+    withCap(D.mediant,"<b>図説：</b>破線C▲と実線E▲の共有頂点を見てください。"),
+    torusCircle("<b>図説：</b>輪の裏側が見えないことを想像してください。")
+  ],
+  "history-timeline":timelineSpec(),
+  "history-why12":why12Spec()
+};
+["P","L","R","S","N","H"].forEach(function(sym){ FIGS["trans-"+sym]=transformSpec(sym); });
+
+/* correspondence-table thumbnails, one per row */
+var CORR_FIGS=[
+  {chords:[FCH(FT(0,"maj",0,0),{ghost:true}),FCH(FT(2,"maj",2,0))],arrows:[[0,1]]},
+  D.parallel,
+  {chords:[FCH(FT(2,"min",-1,0),{ghost:true}),FCH(FT(1,"maj",-2,-1))],arrows:[[0,1]]},
+  D.iiVI7,
+  {chords:[FCH(FT(0,"maj",0,0),{ghost:true}),FCH(FT(3,"min",-0.5,-0.5))],arrows:[[0,1]]},
+  {chords:[FCH(FT(0,"maj",0,0),{ghost:true}),FCH(FT(4,"min",0.5,-0.5))],arrows:[[0,1]]},
+  D.tritone,
+  {chords:[FCH(FT(0,"maj",0,0),{ghost:true}),FCH(FT(-1,"min",-0.5,0.3))],centers:[[0,0]],arrows:[[0,1]]},
+  {chords:[FCH(FT(0,"maj",0,0),{ghost:true}),FCH(FT(-4,"maj",-0.5,0.8)),FCH(FT(-3,"maj",0.5,0.8),{ghost:true})],arrows:[[0,1]]},
+  D.bandShift,
+  D.parallelMode,
+  D.relativeMode,
+  D.secondary,
+  D.dimTrap,
+  D.augTrap,
+  {chords:[FCH(FV(0,"maj7",0,0))]},
+  D.rotation,
+  D.coltrane,
+  fifthsAxis("")
+];
+CORR_FIGS.forEach(function(spec,i){
+  var s=withCap(spec,"",false); s.thumb=true; FIGS["corr"+i]=s;
+});
+
+function renderFigure(spec){
+  FIG_N++;
+  var fig=document.createElement("figure");
+  fig.className="fig"+(spec.thumb?" fig-thumb":"");
+  var xs=[],ys=[];
+  function push(x,y){ xs.push(x); ys.push(y); }
+  (spec.chords||[]).forEach(function(it){ it.c.notes.forEach(function(n){push(n.x,n.y);}); });
+  (spec.bands||[]).forEach(function(b){ b.pts.forEach(function(p){push(p[0],p[1]);}); });
+  (spec.points||[]).forEach(function(p){push(p.x,p.y);});
+  (spec.lines||[]).forEach(function(l){ l.pts.forEach(function(p){push(p[0],p[1]);}); });
+  (spec.annos||[]).forEach(function(a){
+    var w=0, size=a.size||0.23;
+    for(var i=0;i<a.text.length;i++) w += (a.text.charCodeAt(i)>0x2000?1:0.55)*size;
+    if(a.anchor==="start"){ push(a.x,a.y); push(a.x+w,a.y); }
+    else { push(a.x-w/2,a.y); push(a.x+w/2,a.y); }
+  });
+  (spec.centers||[]).forEach(function(c){push(c[0],c[1]);});
+  if(!xs.length){ push(0,0); }
+  var pad=spec.pad||0.62;
+  var minX=Math.min.apply(null,xs)-pad, maxX=Math.max.apply(null,xs)+pad;
+  var minY=Math.min.apply(null,ys)-pad, maxY=Math.max.apply(null,ys)+pad;
+  if(maxX-minX<2.4){ var cx0=(minX+maxX)/2; minX=cx0-1.2; maxX=cx0+1.2; }
+  if(maxY-minY<1.7){ var cy0=(minY+maxY)/2; minY=cy0-0.85; maxY=cy0+0.85; }
+  var svg=document.createElementNS(NS,"svg");
+  svg.setAttribute("viewBox",[minX,minY,maxX-minX,maxY-minY].join(" "));
+  svg.setAttribute("role","img");
+  var alt=(spec.caption||"Tonnetzの図説").replace(/<[^>]+>/g,"");
+  svg.setAttribute("aria-label",alt);
+  var defs=el("defs",{},svg);
+  var marker=el("marker",{id:"figArrow"+FIG_N,viewBox:"0 0 10 10",refX:8,refY:5,
+    markerWidth:5.5,markerHeight:5.5,orient:"auto-start-reverse"},defs);
+  el("path",{d:"M0,0 L10,5 L0,10 z",fill:"#ffd9a0"},marker);
+  if(!spec.noLattice){
+    for(var a=-9;a<=9;a++) for(var b=-7;b<=7;b++){
+      var p=xy(a,b);
+      [[1,0],[0,1],[1,-1]].forEach(function(d){
+        var q=xy(a+d[0],b+d[1]);
+        var mx=(p[0]+q[0])/2, my=(p[1]+q[1])/2;
+        if(mx<minX||mx>maxX||my<minY||my>maxY) return;
+        el("line",{x1:p[0],y1:p[1],x2:q[0],y2:q[1],"class":"lat-line"},svg);
+      });
+    }
+  }
+  (spec.bands||[]).forEach(function(band){
+    var poly=el("polygon",{points:band.pts.map(function(p){return p[0]+","+p[1];}).join(" "),
+      "class":"hl-band"},svg);
+    if(band.ghost) poly.setAttribute("opacity","0.55");
+  });
+  (spec.lines||[]).forEach(function(l){
+    var pl=el("polyline",{points:l.pts.map(function(p){return p[0]+","+p[1];}).join(" "),
+      fill:"none",stroke:l.color||"#ff8fb3","stroke-width":l.width||0.04,
+      "stroke-linecap":"round","stroke-linejoin":"round"},svg);
+    if(l.dashed) pl.setAttribute("stroke-dasharray","0.09 0.06");
+  });
+  (spec.chords||[]).forEach(function(it){
+    var pts=orderedPoints(it.c.notes);
+    var isLine=it.c.notes.length>=3 && pts.every(function(p,i,arr){
+      if(i<2) return true; var A=arr[0],B=arr[1];
+      return Math.abs((B[0]-A[0])*(p[1]-A[1])-(B[1]-A[1])*(p[0]-A[0]))<0.01;
+    });
+    var shape;
+    if(isLine){
+      var sorted=it.c.notes.slice().sort(function(p,q){return (p.x+p.y)-(q.x+q.y)||p.x-q.x;});
+      shape=el("polyline",{points:sorted.map(function(n){return n.x+","+n.y;}).join(" "),
+        fill:"none",stroke:"#c4a1ff","stroke-width":0.09,"stroke-linecap":"round",opacity:0.85},svg);
+    }else{
+      shape=el("polygon",{points:pts.map(function(p){return p[0]+","+p[1];}).join(" "),
+        "class":"hl-shape "+it.c.shapeClass},svg);
+    }
+    if(it.ghost){
+      shape.setAttribute("fill-opacity","0.10");
+      shape.setAttribute("stroke-dasharray","0.09 0.06");
+      shape.setAttribute("opacity","0.75");
+    }
+    if(it.opacity!==undefined) shape.setAttribute("opacity",it.opacity);
+  });
+  (spec.arrows||[]).forEach(function(ar){
+    var p1,p2;
+    if(typeof ar[0]==="number"){
+      p1=centroid(spec.chords[ar[0]].c.notes); p2=centroid(spec.chords[ar[1]].c.notes);
+    }else{ p1=ar[0]; p2=ar[1]; }
+    var dx=p2[0]-p1[0], dy=p2[1]-p1[1], len=Math.hypot(dx,dy)||1;
+    var shrink=Math.min(0.22,len*0.3);
+    el("line",{x1:p1[0]+dx/len*shrink,y1:p1[1]+dy/len*shrink,
+      x2:p2[0]-dx/len*shrink,y2:p2[1]-dy/len*shrink,"class":"fig-arrow",
+      "marker-end":"url(#figArrow"+FIG_N+")"},svg);
+  });
+  (spec.centers||[]).forEach(function(c){
+    el("circle",{cx:c[0],cy:c[1],r:0.14,"class":"center-mark"},svg);
+    el("circle",{cx:c[0],cy:c[1],r:0.035,fill:"#ffd9a0"},svg);
+  });
+  (spec.points||[]).forEach(function(p){
+    el("circle",{cx:p.x,cy:p.y,r:p.r||0.09,"class":"hl-note"},svg);
+    if(p.label){
+      var t=el("text",{x:p.x,y:p.y-0.17,"class":"fig-note"},svg);
+      t.textContent=p.label;
+    }
+  });
+  if(spec.notes!==false){
+    var seen={};
+    (spec.chords||[]).forEach(function(it){
+      it.c.notes.forEach(function(n){
+        var key=n.x.toFixed(2)+","+n.y.toFixed(2)+noteName(n.f);
+        if(seen[key]) return; seen[key]=1;
+        el("circle",{cx:n.x,cy:n.y,r:0.065,"class":"hl-note"},svg);
+        var t=el("text",{x:n.x,y:n.y-0.13,"class":"fig-note"},svg);
+        t.textContent=noteName(n.f);
+      });
+    });
+  }
+  if(spec.chordLabels!==false){
+    (spec.chords||[]).forEach(function(it){
+      var c=centroid(it.c.notes);
+      var t=el("text",{x:c[0],y:c[1]+0.08,"class":"fig-chord"},svg);
+      t.textContent=it.label||it.c.label;
+    });
+  }
+  (spec.annos||[]).forEach(function(a){
+    var t=el("text",{x:a.x,y:a.y,"class":"fig-anno"},svg);
+    if(a.size) t.setAttribute("font-size",a.size);
+    if(a.anchor) t.setAttribute("text-anchor",a.anchor);
+    t.textContent=a.text;
+  });
+  fig.appendChild(svg);
+  if(spec.caption){
+    var cap=document.createElement("figcaption");
+    cap.innerHTML=spec.caption;
+    fig.appendChild(cap);
+  }
+  return fig;
+}
+document.querySelectorAll(".fig-slot").forEach(function(slot){
+  var spec=FIGS[slot.getAttribute("data-fig")];
+  if(!spec) return;
+  if(Array.isArray(spec)){
+    var row=document.createElement("div"); row.className="fig-row";
+    spec.forEach(function(s){ row.appendChild(renderFigure(s)); });
+    slot.appendChild(row);
+  }else{
+    slot.appendChild(renderFigure(spec));
+  }
+});
+
+
+
+/* ===== 200点モード：全ての例を再生できるミニプレーヤー＋スマホメニュー =====
+   どの例の▶を押しても、下の再生パネルで格子の道が光って動き、音が鳴る。
+   音高は表示された構成音そのもの（平均律・A4=440Hz）。表記は♭デフォルト。 */
+function oneNote(label,f,tx,ty,freq,geo,text,sub){
+  var c=customChord(label,[[f,tx,ty]]);
+  var s=S(c,geo,text,sub||"");
+  if(freq){ s.freqs=[freq]; s.notesText="音高："+label+" "+freq.toFixed(1)+"Hz（平均律・A4=440Hz基準）"; }
+  return s;
+}
+function fifthsSteps(){
+  var names=["C","G","D","A","E","B","G♭","D♭","A♭","E♭","B♭","F"];
+  var pcs=[0,7,2,9,4,11,6,1,8,3,10,5];
+  var steps=names.map(function(n,i){
+    var midi=60+pcs[i];
+    return oneNote(n,i,i,0,freqOf(midi),"完全5度上行（ピッチクラス）",
+      (i+1)+"歩目："+n+"。完全5度を積むと、格子では右へ1マスずつ進みます。","");
+  });
+  steps.push(oneNote("C",12,12,0,freqOf(72),"12歩で一周",
+    "12回の完全5度＝7オクターブ。平均律では元のCに戻り、無限の列が輪に閉じます。",""));
+  return steps;
+}
+var EXAMPLES={
+ "hero1":{title:"同種同士は平行移動（V→I）",steps:[
+   S(FT(1,"maj",1,0),"出発：V","G▲＝G-B-D。","V"),
+   S(FT(0,"maj",0,0),"左へ1マス平行移動","G▲→C▲。形はそのまま、移動ベクトルが完全5度下行を表します。","I")]},
+ "hero2":{title:"異種同士は180°回転（P）",steps:[
+   S(FT(0,"maj",0,0),"出発：I","C▲＝C-E-G。","I"),
+   S(FT(0,"min",0,0),"辺の中点を中心に180°回転","C▲→Cm▼。C↔Gが入れ替わり、E→E♭。中心の位置が関係を決めます。","平行短調"),
+   S(FT(0,"maj",0,0),"もう一度回転","Cm▼→C▲。回転は対合で、行きも帰りも同格です。","I")]},
+ "hero3":{title:"調は帯状の領域",steps:PRESETS[6].steps},
+ "mech-point":{title:"点＝ピッチクラス（オクターブは同じ点）",steps:[
+   oneNote("C4",0,0,0,261.63,"同じ点","C4は格子のこの点です。",""),
+   oneNote("C5",0,0,0,523.25,"同じ点のまま、周波数は2倍","C5も同じ点。オクターブの違いは地図の平面には写らず、高さとして重なります。",""),
+   oneNote("C6",0,0,0,1046.5,"さらに2倍","C6も同じ点。点が表すのはピッチクラス（音名の種類）です。","")]},
+ "mech-octave":{title:"オクターブ＝高さ（同じ点、周波数×2）",steps:[
+   oneNote("A3",3,-0.5,-0.5,220,"高さの層 1","A3＝220Hz。格子ではAの点です。",""),
+   oneNote("A4",3,-0.5,-0.5,440,"同じ点、1層上","A4＝440Hz。点は動かず、周波数だけ2倍になります。",""),
+   oneNote("A5",3,-0.5,-0.5,880,"同じ点、さらに1層上","A5＝880Hz。オクターブは平面の移動ではなく、高さ方向の層です。",""),
+   (function(){var s=S(customChord("A3+A4+A5",[[3,-0.5,-0.5]]),"3層を重ねる",
+     "220・440・880Hzを重ねると、同じ音名の厚みになります。地図の点は1つ、高さは3層です。","");
+     s.freqs=[220,440,880]; s.notesText="音高：A3 220Hz　A4 440Hz　A5 880Hz（各層×2）"; return s;})()]},
+ "mech-line":{title:"線＝音程（隣への3方向）",steps:[
+   oneNote("C",0,0,0,261.63,"出発","Cから3方向の隣へ行きます。",""),
+   oneNote("G",1,1,0,392,"→ 東：完全5度（+7半音）","C→G。横軸は五度圏です。",""),
+   oneNote("C",0,0,0,261.63,"戻る","Cに戻ります。",""),
+   oneNote("E",4,0.5,-0.8,329.63,"↗ 北東：長3度（+4半音）","C→E。長三和音の3度方向です。",""),
+   oneNote("G",1,1,0,392,"↘ 南東：短3度（+3半音）","E→G。3方向で三角形が閉じます。","")]},
+ "mech-dir6":{title:"6方向＝6つの音程",steps:[
+   oneNote("C4",0,0,0,261.63,"出発","Cを中心に6方向すべてを聴きます。",""),
+   oneNote("G4",1,1,0,392,"→ 東：完全5度 +7半音","C→G。",""),
+   oneNote("C4",0,0,0,261.63,"中心へ","Cに戻ります。",""),
+   oneNote("E4",4,0.5,-0.8,329.63,"↗ 北東：長3度 +4半音","C→E。",""),
+   oneNote("G4",1,1,0,392,"↘ 南東：短3度 +3半音","E→G。三角形の3辺がそろいました。",""),
+   oneNote("C5",0,0,0,523.25,"← 西：完全4度 +5半音","G→C。東の逆向きは完全4度です。",""),
+   oneNote("E4",4,0.5,-0.8,329.63,"中心の隣へ","Eに戻ります。",""),
+   oneNote("C5",0,0,0,523.25,"↙ 南西：短6度 +8半音","E→C。北東（長3度）の逆向きは短6度です。",""),
+   oneNote("G4",1,1,0,392,"中心の隣へ","Gに戻ります。",""),
+   oneNote("E5",4,0.5,-0.8,659.25,"↖ 北西：長6度 +9半音","G→E。南東（短3度）の逆向きは長6度です。6方向で全ての隣が尽きます。","")]},
+ "mech-tri":{title:"三角形＝三和音（▲長・▼短）",steps:[
+   S(FT(0,"maj",0,0),"▲上向き＝長三和音","C▲＝C-E-G。","I"),
+   S(FT(3,"min",-0.5,-0.5),"▼下向き＝短三和音","Am▼＝A-C-E。C-Eの辺を共有して裏返ります。","vi"),
+   S(FT(4,"min",0.5,-0.5),"もう一つの▼","Em▼＝E-G-B。E-Gの辺を共有します。","iii"),
+   S(FT(0,"maj",0,0),"▲へ戻る","平面は▲と▼で隙間なく敷き詰められます。","I")]},
+ "mech-edge":{title:"辺の共有＝共通音2つ（Cの3人の隣）",steps:[
+   S(FT(0,"maj",0,0),"出発：C▲","辺隣接は3つだけです。","I"),
+   S(FT(0,"min",0,0),"P：C-G辺の先","Cm▼。CとGを共有し、E→E♭。","平行短調"),
+   S(FT(0,"maj",0,0),"戻る","C▲へ。","I"),
+   S(FT(3,"min",-0.5,-0.5),"R：C-E辺の先","Am▼。CとEを共有し、G→A。","vi"),
+   S(FT(0,"maj",0,0),"戻る","C▲へ。","I"),
+   S(FT(4,"min",0.5,-0.5),"L：E-G辺の先","Em▼。EとGを共有し、C→B。","iii")]},
+ "mech-region":{title:"領域＝調・スケール（帯）",steps:PRESETS[6].steps},
+ "mech-path":{title:"経路＝コード進行（ii-V-I）",steps:[
+   S(FT(2,"min",-1,0),"ii：Dm▼","進行は三角形から三角形への道です。","ii"),
+   S(FT(1,"maj",-2,-1),"V：G▲へ回転","Dm▼→G▲。共有頂点Dを中心に180°回転します。","V"),
+   S(FT(0,"maj",-3.5,-0.8),"I：C▲へ平行移動","G▲→C▲。左への道が解決の形です。","I")]},
+ "mech-move":{title:"動きの分類：平行移動と180°回転",steps:[
+   S(FT(1,"maj",1,0),"同種：G▲","長→長は平行移動です。","V"),
+   S(FT(0,"maj",0,0),"平行移動でC▲へ","形そのまま左へ1マス。","I"),
+   S(FT(0,"min",0,0),"異種：180°回転でCm▼へ","長→短は回転。中心は辺の中点です。","平行短調"),
+   S(FT(-4,"maj",-0.5,0.8),"異種：180°回転でA♭▲へ","Cm▼→A♭▲も回転（L）。異種同士はすべて回転です。","♭VI")]},
+ "mech-torus":{title:"なぜ閉じるか：完全5度×12",steps:fifthsSteps()},
+ "mech-cworld":{title:"C▲から見える世界を一周",steps:[
+   S(FT(0,"maj",0,0),"中心：C▲","周囲の関係を順に訪ねます。","I"),
+   S(FT(3,"min",-0.5,-0.5),"R：vi","Am▼。辺隣接の代理です。","vi"),
+   S(FT(0,"maj",0,0),"中心へ","C▲。","I"),
+   S(FT(4,"min",0.5,-0.5),"L：iii","Em▼。もう一つの代理です。","iii"),
+   S(FT(0,"maj",0,0),"中心へ","C▲。","I"),
+   S(FT(0,"min",0,0),"P：平行短調","Cm▼。","i"),
+   S(FT(-1,"maj",-1,0),"左へ1マス：IV","F▲。頂点Cだけ共有します。","IV"),
+   S(FT(0,"maj",0,0),"右へ戻る：I","C▲。","I"),
+   S(FT(1,"maj",1,0),"右へ1マス：V","G▲。頂点Gだけ共有します。","V"),
+   S(FT(0,"maj",0,0),"左へ1マス：解決","C▲。V→Iは跳躍でした。","I")]},
+ "panel-vi":{title:"V→Iの跳躍と、7th版ii-V-I",steps:PRESETS[2].steps},
+ "panel-proxy":{title:"代理・裏コード・借用",steps:[
+   S(FT(0,"maj",0,0),"I：C▲","代理は辺隣接です。","I"),
+   S(FT(3,"min",-0.5,-0.5),"代理vi（R）","Am▼。共通音2つ。","vi"),
+   S(FT(0,"maj",0,0),"Iへ","C▲。","I"),
+   S(FT(4,"min",0.5,-0.5),"代理iii（L）","Em▼。共通音2つ。","iii"),
+   S(FV(1,"dom7",1,0),"V7：G7","裏コードの出発点です。","V7"),
+   S(FV(-5,"dom7",-1.5,0.8),"裏コードD♭7","ガイドトーンB・Fを共有し、役割が入れ替わります。","♭II7"),
+   S(FV(0,"maj7",0,0),"Imaj7へ","ベースは半音下行で閉じます。","Imaj7")]},
+ "panel-secondary":{title:"セカンダリードミナントと連鎖",steps:PRESETS[5].steps},
+ "panel-modulation":{title:"転調：帯の移動と、和音の近さの乖離",steps:[
+   S(bandChord(0,FT(0,"maj",0,0)),"C長調の帯","帯の位置が調です。","C調"),
+   S(bandChord(1,FT(1,"maj",1,0)),"帯を右へ1マス：G調","重なり6音がピボット候補です。","G調"),
+   S(FT(0,"maj",0,0),"和音の距離に戻る：C▲","調としては遠いE調の主和音へ行きます。","I"),
+   S(FT(4,"maj",0.5,-0.8),"C▲→E▲：共通音E、コスト2半音","調号4つ違いでも、三角形は近いのです。","E調のI")]},
+ "panel-flip-rotate":{title:"フリップと180°回転の違い",steps:[
+   S(FT(0,"maj",0,0),"出発：C▲","同じ到達和音への2つの行き方を比べます。","I"),
+   S(FT(0,"min",0,0),"フリップ（P）：CとGは固定","E→E♭だけが動き、ベースはCのままです。","i"),
+   S(FT(0,"maj",0,0),"戻る","C▲へ。","I"),
+   S(FT(0,"min",0,0),"180°回転：C↔Gが入れ替わる","到達和音は同じCm▼でも、ベースはG側へ写ります。これがネガティブハーモニーです。","i"),
+   S(FT(0,"maj",0,0),"戻る","C▲へ。","I")]},
+ "panel-cycles":{title:"hexatonic cycle（PとLの交互）",steps:PRESETS[9].steps.slice(3)},
+ "panel-symmetric":{title:"対称和音の落とし戸（dim / aug）",steps:PRESETS[8].steps},
+ "panel-negative":{title:"ネガティブハーモニー＝180°回転",steps:PRESETS[7].steps},
+ "panel-modes":{title:"モードの2つの切り替え",steps:PRESETS[6].steps},
+ "panel-fifths":{title:"五度圏の明暗とコルトレーン軸",steps:[
+   S(FT(-2,"maj",-2,0),"♭側：B♭▲","左は♭側・暗い側です。",""),
+   S(FT(-1,"maj",-1,0),"右へ1マス：F▲","完全5度上行で♯が1つ増えます。",""),
+   S(FT(0,"maj",0,0),"C▲","中心です。",""),
+   S(FT(1,"maj",1,0),"G▲","右は♯側・明るい側です。",""),
+   S(FT(2,"maj",2,0),"D▲","横軸は五度圏の展開です。",""),
+   S(FT(5,"maj",1.5,-0.8),"コルトレーン軸：B▲","ここからは長3度軸を降ります。","B調"),
+   S(FT(1,"maj",1,0),"長3度下：G▲","五度圏では4歩離れています。","G調"),
+   S(FT(-3,"maj",0.5,0.8),"長3度下：E♭▲","3調が一直線に並びます。","E♭調"),
+   S(FT(5,"maj",1.5,-0.8),"長3度下でB▲へ戻る","オクターブを3等分して環が閉じます。","B調")]},
+ "panel-distance":{title:"距離の逆転：C→Fm と C→F",steps:[
+   S(FT(0,"maj",0,0),"出発：C▲","歩数と半音移動を比べます。","I"),
+   S(FT(-1,"min",-0.5,0.3),"C→Fm：3歩なのに2半音","PLR歩数では遠く、声部コストでは近いのです。","借用iv"),
+   S(FT(0,"maj",0,0),"戻る","C▲へ。","I"),
+   S(FT(-1,"maj",-1,0),"C→F：2歩なのに3半音","順位が逆転します。距離は1つではありません。","IV")]},
+ "limits-callout":{title:"格子に矢印はない（V→IとI→V）",steps:[
+   S(FT(1,"maj",1,0),"V：G▲","解決の出発点です。","V"),
+   S(FT(0,"maj",0,0),"V→I：左へ1マス","「解決」と聞こえます。","I"),
+   S(FT(1,"maj",1,0),"I→V：右へ1マス","幾何学的なコストは同じ。方向性は拍節と統語が与えます。","V"),
+   S(FT(0,"maj",0,0),"V→Iへ","引力は地図の外のレイヤーです。","I")]},
+ "limits-can":{title:"説明できること：移動コスト",steps:[]},
+ "limits-cannot":{title:"説明できないこと：半音の近さと綴り",steps:[
+   oneNote("B4",5,1.5,-0.8,493.88,"導音B","BはCの半音下です。",""),
+   oneNote("C5",0,0,0,523.25,"B→C：半音なのに格子では2歩","半音の近さは格子の辺ではありません。",""),
+   oneNote("G♭4",6,1.5,-0.8,369.99,"G♭（＝F♯）は同じ点","綴りが違っても点は1つです。",""),
+   oneNote("G4",1,1,0,392,"F♯ならGへ上行したい","傾向の向きは綴りに宿ります。",""),
+   oneNote("G♭4",6,1.5,-0.8,369.99,"同じ点に戻る","今度はG♭として読みます。",""),
+   oneNote("F4",-1,-1,0,349.23,"G♭ならFへ下行したい","同じ点から逆向きの傾向が出ます。格子には書けません。","")]},
+ "limits-criticism":{title:"コンマ：同じ点、違う周波数",steps:[
+   oneNote("C4",0,0,0,261.63,"出発：C","純正律のずれを聴きます。",""),
+   oneNote("E（長3度）",4,0.5,-0.8,327.04,"Cの純正長3度 5/4","261.63×5/4＝327.0Hz。",""),
+   oneNote("E（5度×4）",4,0.5,-0.8,331.13,"完全5度4回 81/64","同じEの点なのに331.1Hz。差がシントニック・コンマ81/80です。",""),
+   oneNote("E（平均律）",4,0.5,-0.8,329.63,"平均律のE","平均律はこのずれを0とみなして格子を閉じます。","")]},
+ "limits-practice":{title:"実践：メディアントとhexatonic pole",steps:[
+   S(FT(0,"maj",0,0),"C▲","映画音楽の「驚異」の連鎖です。","I"),
+   S(FT(4,"maj",0.5,-0.8),"C→E（メディアント）","共通音E、コスト2半音。",""),
+   S(FT(-4,"maj",-0.5,0.8),"E→A♭","長3度軸をさらに進みます。",""),
+   S(FT(0,"maj",0,0),"A♭→Cで環が閉じる","3つの長和音がオクターブを3等分します。","I"),
+   S(FT(-4,"min",-0.5,0.8),"C→A♭m（H）","共通音なし・全声部半音。「不気味さ」と結び付けられてきました。","H")]},
+ "history":{title:"歴史の流れを音で辿る（5度の列）",steps:fifthsSteps()},
+ "history-torus":{title:"純正律の無限格子→平均律のトーラス",steps:fifthsSteps()},
+ "history-why12":{title:"なぜ12で閉じるか（3方向の周期）",steps:[
+   oneNote("C4",0,0,0,261.63,"長3度×3","Cから長3度を積みます。",""),
+   oneNote("E4",4,0.5,-0.8,329.63,"長3度1回","C→E。",""),
+   oneNote("A♭4",-4,-0.5,0.8,415.3,"長3度2回","E→A♭。",""),
+   oneNote("C5",0,0,0,523.25,"長3度3回＝1オクターブ","Cに戻ります。",""),
+   oneNote("C4",0,0,0,261.63,"短3度×4","今度は短3度を積みます。",""),
+   oneNote("E♭4",-3,0.5,0.8,311.13,"短3度1回","C→E♭。",""),
+   oneNote("G♭4",-6,1.5,-0.8,369.99,"短3度2回","E♭→G♭。",""),
+   oneNote("A4",3,-0.5,-0.5,440,"短3度3回","G♭→A。",""),
+   oneNote("C5",0,0,0,523.25,"短3度4回＝1オクターブ","3方向とも有限回で閉じるから、平面はトーラスになります。","")]}
+};
+EXAMPLES["limits-can"].steps=EXAMPLES["mech-edge"].steps;
+/* transform cards: C -> target -> C */
+[["P",FT(0,"min",0,0),"完全5度の辺でフリップ"],
+ ["R",FT(3,"min",-0.5,-0.5),"長3度の辺でフリップ"],
+ ["L",FT(4,"min",0.5,-0.5),"短3度の辺でフリップ"],
+ ["S",FT(7,"min",0.5,-0.8),"3度の頂点で180°回転"],
+ ["N",FT(-1,"min",-0.5,0.3),"ルートの頂点で180°回転"],
+ ["H",FT(-4,"min",-0.5,0.8),"離れた中心で180°回転"]].forEach(function(t){
+  EXAMPLES["trans-"+t[0]]={title:t[0]+"変換：C▲→"+t[1].label+"→C▲",steps:[
+    S(FT(0,"maj",0,0),"出発：C▲","変換"+t[0]+"をかけます。","I"),
+    S(t[1],t[0]+"："+t[2],"C▲→"+t[1].label+"。もう一度かけると戻ります（対合）。",""),
+    S(FT(0,"maj",0,0),t[0]+"をもう一度","C▲へ帰還。格子に矢印はありません。","I")]};
+});
+/* correspondence rows */
+var CORR_EX=[
+ ["移調：平行移動の列",[S(FT(0,"maj",0,0),"C▲","出発です。",""),S(FT(2,"maj",2,0),"右へ2マス：D▲","形そのまま平行移動します。",""),S(FT(4,"maj",3.5,-0.8),"さらに右へ：E▲","移動ベクトルが移調量を表します。","")]],
+ ["V→I：左へ1マスの跳躍",[S(FT(1,"maj",1,0),"V：G▲","間にiiiが挟まっています。","V"),S(FT(0,"maj",0,0),"I：C▲","頂点1つだけ共有する跳躍です。","I")]],
+ ["ii→V：頂点中心の回転",[S(FT(2,"min",-1,0),"ii：Dm▼","共有頂点はDです。","ii"),S(FT(1,"maj",-2,-1),"V：G▲","Dを中心に180°回転します。","V")]],
+ ["ii-V-I（7th版）",PRESETS[2].steps.slice(3)],
+ ["相対長短調・代理vi（R）",[S(FT(0,"maj",0,0),"I：C▲","","I"),S(FT(3,"min",-0.5,-0.5),"Rフリップ：Am▼","C-E辺を共有します。","vi"),S(FT(0,"maj",0,0),"戻る","C▲へ。","I")]],
+ ["代理iii（L）",[S(FT(0,"maj",0,0),"I：C▲","","I"),S(FT(4,"min",0.5,-0.5),"Lフリップ：Em▼","E-G辺を共有します。","iii"),S(FT(0,"maj",0,0),"戻る","C▲へ。","I")]],
+ ["裏コード",[S(FV(1,"dom7",1,0),"V7：G7","","V7"),S(FV(-5,"dom7",-1.5,0.8),"D♭7へ","ガイドトーンB・Fを共有します。","♭II7"),S(FV(0,"maj7",0,0),"Imaj7へ","半音下行のベースで閉じます。","Imaj7")]],
+ ["借用iv（N）",[S(FT(0,"maj",0,0),"I：C▲","","I"),S(FT(-1,"min",-0.5,0.3),"N：Fm▼","ルートCだけ共有する回転です。","借用iv"),S(FT(0,"maj",0,0),"Iへ","A♭→Gの半音で閉じます。","I")]],
+ ["借用♭VI・♭III",[S(FT(0,"maj",0,0),"I：C▲","","I"),S(FT(-4,"maj",-0.5,0.8),"♭VI：A♭▲（P→L）","共通音C、コスト2半音。","♭VI"),S(FT(0,"maj",0,0),"Iへ","","I"),S(FT(-3,"maj",0.5,0.8),"♭III：E♭▲（P→R）","共通音G、コスト2半音。","♭III"),S(FT(0,"maj",0,0),"Iへ","","I")]],
+ ["近親調転調：帯の移動",[S(bandChord(0,FT(0,"maj",0,0)),"C長調の帯","","C調"),S(bandChord(1,FT(1,"maj",1,0)),"帯を右へ1マス：G調","重なりがピボット候補です。","G調"),S(bandChord(0,FT(0,"maj",0,0)),"帯を戻す：C調","","C調")]],
+ ["平行モード：帯の滑り",[S(bandChord(0,FT(0,"maj",0,0)),"C Ionian","中心はCです。","Ionian"),S(bandChord(-2,FT(0,"maj",0,0)),"帯が左へ2マス：C Dorian","中心は固定、♭が2つ増えます。","Dorian"),S(bandChord(-3,FT(0,"min",0,0)),"帯が左へ3マス：C Aeolian","平行短調です。","Aeolian")]],
+ ["相対モード：中心だけ移動",[S(bandChord(0,FT(0,"maj",0,0)),"C Ionian","帯はC長調の7音です。","Ionian"),S(bandChord(0,FT(3,"min",-0.5,-0.5)),"中心がviへ：A Aeolian","帯は不変、中心マーカーだけ移ります。","Aeolian"),S(bandChord(0,FT(2,"min",-1,0)),"中心がiiへ：D Dorian","同じ音集合で中心が変わります。","Dorian")]],
+ ["セカンダリードミナント",PRESETS[5].steps.slice(0,3)],
+ ["ディミニッシュ解決",PRESETS[8].steps.slice(0,2)],
+ ["オーグメント解決",PRESETS[8].steps.slice(2,6)],
+ ["7thコードの形",[S(FT(0,"maj",0,0),"C▲","三和音から始めます。","I"),S(FV(0,"maj7",0,0),"Cmaj7：平行四辺形","Bの点が加わり形が広がります。","Imaj7"),S(FT(4,"min",0.5,-0.5),"Em▼が中にある","Cmaj7＝C▲＋Em▼（L関係のペア）です。","iii"),S(FV(0,"maj7",0,0),"Cmaj7へ戻る","","Imaj7")]],
+ ["ネガティブハーモニー",PRESETS[7].steps],
+ ["コルトレーン・チェンジ",PRESETS[9].steps.slice(0,3).concat([PRESETS[9].steps[0]])],
+ ["五度圏の明暗",EXAMPLES["panel-fifths"].steps.slice(0,5)]
+];
+CORR_EX.forEach(function(e,i){ EXAMPLES["corr"+i]={title:e[0],steps:e[1]}; });
+/* 7th shape cards */
+var SHAPE_EX=[
+ ["Cmaj7の形の成長",[S(FT(0,"maj",0,0),"C▲","","I"),S(FV(0,"maj7",0,0),"Cmaj7","Bが加わり平行四辺形になります。","Imaj7"),S(FT(3,"min",-0.5,-0.5),"Am7へ滑る","Am▼へ。形は帯のように滑ります。","vi")]],
+ ["Cm7の形の成長",[S(FT(0,"min",0,0),"Cm▼","","i"),S(FV(0,"m7",0,0),"Cm7","B♭が加わり平行四辺形になります。","i7"),S(FT(-3,"maj",0.5,0.8),"E♭▲が中にある","Cm7＝Cm▼＋E♭▲です。","♭III")]],
+ ["C7：台形の不安定さ",[S(FT(0,"maj",0,0),"C▲","","I"),S(FV(0,"dom7",0,0),"C7","B♭が加わり台形状に。E-B♭の増4度が推進力です。","V7/IV"),S(FT(-1,"maj",-1,0),"F▲へ解決","V/IV→IVの解決です。","IV")]],
+ ["Cm7♭5：C7の反転形",[S(FT(0,"min",0,0),"Cm▼","","i"),S(FV(0,"m7b5",0,0),"Cm7♭5","G♭が加わります。C7と同じ集合クラスです。","iiø7"),S(FV(-1,"dom7",-1,0),"F7へ","iiø-Vの流れです。","V7")]],
+ ["Bdim7：直線の落とし戸",PRESETS[8].steps.slice(0,2)],
+ ["Csus4：直線から三角形へ",[S(FC("Csus4",[[0,0,0],[-1,-1,0],[1,1,0]]),"Csus4：5度軸上の直線","F-C-Gの直線です。","sus4"),S(FT(0,"maj",0,0),"F→EでC▲へ","直線が三角形に崩れて解決します。","I")]]
+];
+SHAPE_EX.forEach(function(e,i){ EXAMPLES["shape"+i]={title:e[0],steps:e[1]}; });
+/* distance rows */
+var DIST_EX={
+ "dist-em":[FT(4,"min",0.5,-0.5),"L：1歩・共通音2・1半音"],
+ "dist-cm":[FT(0,"min",0,0),"P：1歩・共通音2・1半音"],
+ "dist-am":[FT(3,"min",-0.5,-0.5),"R：1歩・共通音2・2半音"],
+ "dist-e":[FT(4,"maj",0.5,-0.8),"LP：2歩・共通音1・2半音"],
+ "dist-ab":[FT(-4,"maj",-0.5,0.8),"PL：2歩・共通音1・2半音"],
+ "dist-f":[FT(-1,"maj",-1,0),"RL：2歩・共通音1・3半音"],
+ "dist-g":[FT(1,"maj",1,0),"LR：2歩・共通音1・3半音"],
+ "dist-fm":[FT(-1,"min",-0.5,0.3),"N：3歩・共通音1・2半音"],
+ "dist-abm":[FT(-4,"min",-0.5,0.8),"H：3歩・共通音0・3半音"],
+ "dist-dm":[FT(2,"min",-1,0),"3歩・共通音1・5半音"]
+};
+Object.keys(DIST_EX).forEach(function(k){
+  var t=DIST_EX[k];
+  EXAMPLES[k]={title:"C▲→"+t[0].label+"（"+t[1]+"）",steps:[
+    S(FT(0,"maj",0,0),"出発：C▲","距離を耳と目で確かめます。","I"),
+    S(t[0],t[1],"C▲→"+t[0].label+"。尺度によって順位が変わります。",""),
+    S(FT(0,"maj",0,0),"戻る","C▲へ。","I")]};
+});
+
+/* ---------- mini player engine ---------- */
+var mini=document.getElementById("miniPlayer"),
+    miniSvg=document.getElementById("miniLattice"),
+    miniTitle=document.getElementById("miniTitle"),
+    miniChord=document.getElementById("miniChord"),
+    miniGeo=document.getElementById("miniGeo"),
+    miniNotes=document.getElementById("miniNotes"),
+    miniDots=document.getElementById("miniDots"),
+    miniPlayBtn=document.getElementById("miniPlay"),
+    miniPrev=document.getElementById("miniPrev"),
+    miniNext=document.getElementById("miniNext"),
+    miniLoopBadge=document.getElementById("miniLoopBadge");
+var miniSteps=[], miniIdx=0, miniTimer=null, miniPlaying=false, miniBeadAnim=null, miniLoopCount=1;
+function playFreqs(freqs){
+  if(!soundOn){ soundOn=true; soundBtn.textContent="音：オン"; soundBtn.setAttribute("aria-pressed","true"); }
+  try{
+    if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==="suspended") audioCtx.resume();
+    var t=audioCtx.currentTime+0.02;
+    var master=audioCtx.createGain(); master.gain.value=0.5; master.connect(audioCtx.destination);
+    freqs.forEach(function(f){
+      [["triangle",0.16],["sine",0.10]].forEach(function(pair){
+        var o=audioCtx.createOscillator(), g=audioCtx.createGain();
+        o.type=pair[0]; o.frequency.value=f;
+        g.gain.setValueAtTime(0,t);
+        g.gain.linearRampToValueAtTime(pair[1],t+0.04);
+        g.gain.exponentialRampToValueAtTime(0.0001,t+1.6);
+        o.connect(g); g.connect(master); o.start(t); o.stop(t+1.7);
+      });
+    });
+  }catch(e){}
+}
+function playStepAudio(step){
+  if(step.freqs){ playFreqs(step.freqs); return; }
+  if(!soundOn){ soundOn=true; soundBtn.textContent="音：オン"; soundBtn.setAttribute("aria-pressed","true"); }
+  playChord(step.chord);
+}
+function miniFit(){
+  var xs=[],ys=[];
+  miniSteps.forEach(function(s){
+    s.chord.notes.forEach(function(n){xs.push(n.x);ys.push(n.y);});
+    if(s.chord.band) s.chord.band.forEach(function(p){xs.push(p[0]);ys.push(p[1]);});
+  });
+  var minX=Math.min.apply(null,xs)-0.85, maxX=Math.max.apply(null,xs)+0.85;
+  var minY=Math.min.apply(null,ys)-0.8, maxY=Math.max.apply(null,ys)+0.8;
+  if(maxX-minX<3.4){var cx=(minX+maxX)/2;minX=cx-1.7;maxX=cx+1.7;}
+  if(maxY-minY<2.4){var cy=(minY+maxY)/2;minY=cy-1.2;maxY=cy+1.2;}
+  return [minX,minY,maxX-minX,maxY-minY];
+}
+function drawMiniShape(parent,chord,ghost){
+  if(chord.band){
+    var bp=el("polygon",{points:chord.band.map(function(p){return p[0]+","+p[1];}).join(" "),"class":"hl-band"},parent);
+    if(ghost) bp.setAttribute("opacity","0.4");
+  }
+  var pts=orderedPoints(chord.notes);
+  var isLine=chord.notes.length>=2 && pts.every(function(p,i,arr){
+    if(i<2) return true; var A=arr[0],B=arr[1];
+    return Math.abs((B[0]-A[0])*(p[1]-A[1])-(B[1]-A[1])*(p[0]-A[0]))<0.01;
+  });
+  var shape;
+  if(chord.notes.length===1){
+    shape=el("circle",{cx:chord.notes[0].x,cy:chord.notes[0].y,r:0.3,fill:"rgba(245,176,76,.35)",
+      stroke:"#f5b04c","stroke-width":0.04},parent);
+  }else if(isLine){
+    var sorted=chord.notes.slice().sort(function(p,q){return (p.x+p.y)-(q.x+q.y)||p.x-q.x;});
+    shape=el("polyline",{points:sorted.map(function(n){return n.x+","+n.y;}).join(" "),
+      fill:"none",stroke:"#c4a1ff","stroke-width":0.1,"stroke-linecap":"round",opacity:0.85},parent);
+  }else{
+    shape=el("polygon",{points:pts.map(function(p){return p[0]+","+p[1];}).join(" "),
+      "class":"hl-shape "+chord.shapeClass},parent);
+  }
+  if(ghost){ shape.setAttribute("fill-opacity","0.08"); shape.setAttribute("stroke-dasharray","0.09 0.06"); shape.setAttribute("opacity","0.7"); }
+  return shape;
+}
+function renderMini(animateFrom){
+  var vb=miniFit();
+  miniSvg.setAttribute("viewBox",vb.join(" "));
+  miniSvg.innerHTML="";
+  var defs=el("defs",{},miniSvg);
+  var clip=el("clipPath",{id:"miniClip"},defs);
+  el("rect",{x:vb[0],y:vb[1],width:vb[2],height:vb[3]},clip);
+  var g=el("g",{"clip-path":"url(#miniClip)"},miniSvg);
+  var a,b;
+  for(a=-14;a<=14;a++) for(b=-8;b<=8;b++){
+    var p=xy(a,b);
+    [[1,0],[0,1],[1,-1]].forEach(function(d){
+      var q=xy(a+d[0],b+d[1]);
+      var mx=(p[0]+q[0])/2,my=(p[1]+q[1])/2;
+      if(mx<vb[0]||mx>vb[0]+vb[2]||my<vb[1]||my>vb[1]+vb[3]) return;
+      el("line",{x1:p[0],y1:p[1],x2:q[0],y2:q[1],"class":"lat-line"},g);
+    });
+  }
+  for(a=-14;a<=14;a++) for(b=-8;b<=8;b++){
+    var p2=xy(a,b);
+    if(p2[0]<vb[0]+0.25||p2[0]>vb[0]+vb[2]-0.25||p2[1]<vb[1]+0.25||p2[1]>vb[1]+vb[3]-0.08) continue;
+    el("circle",{cx:p2[0],cy:p2[1],r:0.026,"class":"note-dot"},g);
+    var tx=el("text",{x:p2[0],y:p2[1]-0.09,"class":"note-label"},g);
+    tx.textContent=noteName(a+4*b);
+  }
+  var trail=miniSteps.slice(0,miniIdx+1).map(function(s){return centroid(s.chord.notes);});
+  if(trail.length>1){
+    el("polyline",{points:trail.map(function(p){return p[0]+","+p[1];}).join(" "),"class":"mini-trail"},g);
+    trail.forEach(function(p){el("circle",{cx:p[0],cy:p[1],r:0.05,fill:"#ffd9a0"},g);});
+  }
+  if(miniIdx>0) drawMiniShape(g,miniSteps[miniIdx-1].chord,true);
+  var cur=miniSteps[miniIdx];
+  drawMiniShape(g,cur.chord,false);
+  if(cur.chord.band){
+    var c=centroid(cur.chord.notes);
+    el("circle",{cx:c[0],cy:c[1],r:0.34,"class":"center-mark"},g);
+  }
+  cur.chord.notes.forEach(function(n){
+    el("circle",{cx:n.x,cy:n.y,r:0.085,"class":"hl-note"},g);
+    var t=el("text",{x:n.x,y:n.y-0.15,"class":"hl-note-label"},g);
+    t.textContent=noteName(n.f);
+  });
+  var cc=centroid(cur.chord.notes);
+  var bead=el("circle",{cx:cc[0],cy:cc[1],r:0.11,fill:"#ffd9a0",stroke:"#101736","stroke-width":0.03},g);
+  if(animateFrom && !window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+    if(miniBeadAnim) cancelAnimationFrame(miniBeadAnim);
+    var from=animateFrom, start=null;
+    var frame=function(ts){
+      if(!start) start=ts;
+      var k=Math.min(1,(ts-start)/620); k=1-Math.pow(1-k,3);
+      bead.setAttribute("cx",from[0]+(cc[0]-from[0])*k);
+      bead.setAttribute("cy",from[1]+(cc[1]-from[1])*k);
+      if(k<1) miniBeadAnim=requestAnimationFrame(frame);
+    };
+    miniBeadAnim=requestAnimationFrame(frame);
+  }
+  miniChord.innerHTML="";
+  miniChord.appendChild(document.createTextNode(cur.chord.label));
+  if(cur.sub){ var sm=document.createElement("small"); sm.textContent=cur.sub; miniChord.appendChild(sm); }
+  miniGeo.innerHTML="<b></b> ";
+  miniGeo.querySelector("b").textContent=cur.geo+"。";
+  miniGeo.appendChild(document.createTextNode(cur.text));
+  miniNotes.textContent=cur.notesText||notesLine(cur.chord);
+  miniDots.innerHTML="";
+  miniSteps.forEach(function(_,j){
+    var d=document.createElement("i"); if(j===miniIdx)d.className="on"; miniDots.appendChild(d);
+  });
+  miniPrev.disabled=miniIdx===0;
+  miniNext.disabled=miniIdx>=miniSteps.length-1;
+}
+function updateMiniLoopBadge(){
+  miniLoopBadge.hidden=!miniPlaying;
+  miniLoopBadge.textContent="↻ ループ中・"+miniLoopCount+"周目";
+}
+function miniStop(){
+  miniPlaying=false;
+  if(miniTimer) clearInterval(miniTimer);
+  miniTimer=null; miniLoopCount=1; updateMiniLoopBadge();
+  miniPlayBtn.textContent="▶ ループ再生";
+}
+function miniShow(i,sound){
+  var prevC=miniSteps[miniIdx]?centroid(miniSteps[miniIdx].chord.notes):null;
+  miniIdx=Math.max(0,Math.min(miniSteps.length-1,i));
+  renderMini(prevC);
+  if(sound) playStepAudio(miniSteps[miniIdx]);
+}
+function miniPlay(){
+  if(miniPlaying){ miniStop(); return; }
+  stopPlay();
+  if(miniIdx>=miniSteps.length-1) miniShow(0,true); else playStepAudio(miniSteps[miniIdx]);
+  miniPlaying=true; miniLoopCount=1; miniPlayBtn.textContent="■ 停止"; updateMiniLoopBadge();
+  var interval=miniSteps.length>8?1000:1550;
+  miniTimer=setInterval(function(){
+    if(miniIdx>=miniSteps.length-1){ miniLoopCount++; miniShow(0,true); updateMiniLoopBadge(); return; }
+    miniShow(miniIdx+1,true);
+  },interval);
+}
+function openExample(key){
+  var ex=EXAMPLES[key];
+  if(!ex) return;
+  stopPlay();
+  miniSteps=ex.steps; miniIdx=0;
+  miniTitle.textContent=ex.title;
+  mini.classList.add("open");
+  document.body.classList.add("player-open");
+  miniStop();
+  renderMini(null);
+  miniPlay();
+}
+document.addEventListener("click",function(ev){
+  var btn=ev.target.closest?ev.target.closest(".play-ex"):null;
+  if(btn) openExample(btn.getAttribute("data-example"));
+});
+miniPlayBtn.addEventListener("click",miniPlay);
+miniPrev.addEventListener("click",function(){miniStop();miniShow(miniIdx-1,true);});
+miniNext.addEventListener("click",function(){miniStop();miniShow(miniIdx+1,true);});
+document.getElementById("miniReplay").addEventListener("click",function(){miniStop();miniShow(0,false);miniPlay();});
+document.getElementById("miniClose").addEventListener("click",function(){
+  miniStop(); mini.classList.remove("open"); document.body.classList.remove("player-open");
+});
+
+/* ---------- smartphone menu / learning flow ---------- */
+var drawer=document.getElementById("drawer"),
+    backdrop=document.getElementById("drawerBackdrop"),
+    nowLabel=document.getElementById("nowLabel"),
+    progressBar=document.getElementById("progressBar");
+function setDrawer(open){
+  drawer.classList.toggle("open",open);
+  backdrop.classList.toggle("open",open);
+  document.getElementById("menuBtn").setAttribute("aria-expanded",open?"true":"false");
+  if(open){ var c=document.getElementById("drawerClose"); if(c) c.focus(); }
+}
+document.getElementById("menuBtn").addEventListener("click",function(){setDrawer(true);});
+document.getElementById("drawerClose").addEventListener("click",function(){setDrawer(false);});
+backdrop.addEventListener("click",function(){setDrawer(false);});
+drawer.addEventListener("click",function(ev){ if(ev.target.closest("a")) setDrawer(false); });
+document.addEventListener("keydown",function(ev){
+  if(ev.key==="Escape"){ setDrawer(false); miniStop(); mini.classList.remove("open"); document.body.classList.remove("player-open"); }
+});
+var SECTION_FLOW=[
+ ["top","はじめに","3つの原理と読み方"],
+ ["mechanism","STEP 1 Tonnetzの仕組み","点・6方向・三角形・辺・帯・高さ"],
+ ["stage","STEP 2 格子で触る","プリセット再生と変換ボタン"],
+ ["map","STEP 3 対応表","既存理論×幾何学の動き"],
+ ["readings","STEP 4 4つの読み解き","V→I・代理・生成・転調"],
+ ["transforms","STEP 5 P・L・R・S・N・H","裏返しと回転の全種類"],
+ ["seventh","STEP 6 7thの形","平行四辺形・台形・直線"],
+ ["scale","STEP 7 調とモードの帯","帯の移動と中心の移動"],
+ ["distance","STEP 8 距離の3尺度","歩数・共通音・半音移動"],
+ ["limits","STEP 9 限界","説明できること、できないこと"],
+ ["history","STEP 10 歴史","なぜ12で閉じるのか"],
+ ["top10","STEP 11 まとめ","図にすると価値が高い10"],
+ ["sources","出典","未確認事項とSources"]
+];
+var drawerList=document.getElementById("drawerList");
+SECTION_FLOW.forEach(function(s,i){
+  var li=document.createElement("li");
+  var a=document.createElement("a");
+  a.href="#"+s[0]; a.setAttribute("data-sec",s[0]);
+  a.innerHTML="<span class='no'>"+(i===0?"始":(i===SECTION_FLOW.length-1?"参":i))+"</span><span class='main'></span><span class='state'>未読</span>";
+  a.querySelector(".main").innerHTML="<span class='t'></span><small></small>";
+  a.querySelector(".t").textContent=s[1].replace(/^STEP \d+ /,"");
+  a.querySelector("small").textContent=s[2];
+  li.appendChild(a); drawerList.appendChild(li);
+});
+var currentSecIdx=0;
+function setCurrent(id){
+  var found=null, idx=-1;
+  SECTION_FLOW.forEach(function(s,i){ if(s[0]===id){ found=s; idx=i; } });
+  if(!found) return;
+  currentSecIdx=idx;
+  nowLabel.innerHTML="<b></b>";
+  nowLabel.querySelector("b").textContent=found[1];
+  Array.prototype.forEach.call(drawerList.querySelectorAll("a"),function(a,i){
+    var done=i<idx, active=i===idx;
+    a.classList.toggle("active",active);
+    a.classList.toggle("done",done);
+    if(active) a.setAttribute("aria-current","true"); else a.removeAttribute("aria-current");
+    var st=a.querySelector(".state");
+    if(st) st.textContent=done?"✓ 読了":(active?"いまここ":"未読");
+    var no=a.querySelector(".no");
+    if(no) no.textContent=done?"✓":(i===0?"始":(i===SECTION_FLOW.length-1?"参":i));
+  });
+  var nextBtn=document.getElementById("nextSecBtn");
+  if(nextBtn){
+    var hasNext=idx<SECTION_FLOW.length-1;
+    nextBtn.disabled=!hasNext;
+    nextBtn.textContent=hasNext?"次へ →":"最後です";
+    nextBtn.style.opacity=hasNext?"":"0.45";
+  }
+  updateProgress();
+}
+function updateProgress(){
+  var h=document.documentElement;
+  var max=h.scrollHeight-h.clientHeight;
+  var pct=max>0?Math.round(h.scrollTop/max*100):0;
+  progressBar.style.width=pct+"%";
+  var pctEl=document.getElementById("progressPct");
+  if(pctEl) pctEl.textContent=pct+"%";
+  var dp=document.getElementById("drawerProgress");
+  if(dp){
+    var cur=SECTION_FLOW[currentSecIdx];
+    dp.textContent="進捗 "+pct+"% ・ "+(cur?cur[1]:"");
+  }
+}
+document.getElementById("nextSecBtn").addEventListener("click",function(){
+  var nx=SECTION_FLOW[currentSecIdx+1];
+  if(!nx) return;
+  var elx=document.getElementById(nx[0]);
+  if(elx) elx.scrollIntoView({behavior:"auto",block:"start"});
+});
+if("IntersectionObserver" in window){
+  var io=new IntersectionObserver(function(entries){
+    entries.forEach(function(e){ if(e.isIntersecting) setCurrent(e.target.id); });
+  },{rootMargin:"-30% 0px -60% 0px"});
+  SECTION_FLOW.forEach(function(s){
+    var elx=document.getElementById(s[0]); if(elx) io.observe(elx);
+  });
+}
+setCurrent("top");
+window.addEventListener("scroll",updateProgress,{passive:true});
+updateProgress();
+/* step labels + next links */
+SECTION_FLOW.forEach(function(s,i){
+  if(i===0) return;
+  var sec=document.getElementById(s[0]);
+  if(!sec) return;
+  var h2=sec.querySelector("h2");
+  if(h2 && s[1].indexOf("STEP")===0){
+    var lab=document.createElement("span");
+    lab.className="step-label"; lab.textContent=s[1].split(" ").slice(0,2).join(" ")+" ・ "+s[2];
+    h2.parentNode.insertBefore(lab,h2);
+  }
+  if(i<SECTION_FLOW.length-1){
+    var nx=SECTION_FLOW[i+1];
+    var link=document.createElement("a");
+    link.className="next-link"; link.href="#"+nx[0];
+    link.textContent="次へ："+nx[1]+" →";
+    sec.appendChild(link);
+  }
+});
+
+/* every example container gets its play button */
+document.querySelectorAll("[data-example]:not(button)").forEach(function(box){
+  var key=box.getAttribute("data-example");
+  var exists=false;
+  Array.prototype.forEach.call(box.querySelectorAll(":scope > .play-ex"),function(b){
+    if(b.getAttribute("data-example")===key) exists=true;
+  });
+  if(exists) return;
+  var b=document.createElement("button");
+  b.type="button"; b.className="play-ex";
+  b.setAttribute("data-example",key);
+  b.textContent="▶ 流れをループ再生";
+  box.appendChild(b);
+});
+
+/* initial */
+showStep(0,false);
+</script>
+</body>
+</html>
